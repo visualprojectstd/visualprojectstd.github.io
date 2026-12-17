@@ -1228,22 +1228,25 @@
             productListEl.className = isProductGrid ? 'grid grid-cols-2 gap-3' : 'space-y-3';
             productListEl.innerHTML = siteData.products.map((item, idx) => `
                 <button type="button" onclick="openProductDetail(${idx})"
-                   class="liquid-item group w-full text-left ${isProductGrid ? 'min-h-[300px] flex flex-col items-start justify-between p-4 rounded-[22px]' : 'flex items-center justify-between p-4 rounded-[22px]'} cursor-pointer">
+                   class="liquid-item group w-full text-left ${isProductGrid ? 'flex flex-col items-start p-4 rounded-[22px] gap-3' : 'flex items-center justify-between p-4 rounded-[22px]'} cursor-pointer">
                     <div class="${isProductGrid ? 'w-full flex flex-col items-start gap-3' : 'flex items-center gap-3.5 min-w-0'}">
                         ${renderProductVisualHTML(item, isProductGrid, idx === 0)}
-                        <div class="${isProductGrid ? 'w-full min-w-0' : 'min-w-0'}">
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-display font-bold text-[15px] text-brand-dark ${isProductGrid ? 'line-clamp-2' : 'truncate'} group-hover:text-brand-blue transition-colors">
+                        <div class="${isProductGrid ? 'w-full min-w-0 flex items-end gap-2' : 'min-w-0'}">
+                            <div class="${isProductGrid ? 'min-w-0 flex-1' : ''}">
+                                <div class="relative flex items-start">
+                                    <h3 class="font-display font-bold text-[15px] text-brand-dark ${isProductGrid ? 'line-clamp-2' : 'truncate'} ${item.tag ? 'pr-16' : ''} group-hover:text-brand-blue transition-colors">
                                     ${item.title}
                                 </h3>
-                                ${item.tag ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100/80 text-brand-blue">${item.tag}</span>` : ''}
+                                    ${item.tag ? `<span class="absolute top-0 right-0 shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100/80 text-brand-blue whitespace-nowrap">${item.tag}</span>` : ''}
                             </div>
                             <p class="text-xs text-brand-muted ${isProductGrid ? 'line-clamp-2' : 'truncate'} mt-0.5">
                                 ${item.price ? `<span class="font-semibold text-brand-blue mr-1.5">${item.price}</span>• ` : ''}${item.subtitle}
                             </p>
+                            </div>
+                            ${isProductGrid ? `<div class="w-8 h-8 rounded-full bg-white/55 backdrop-blur-md border border-white/80 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>` : ''}
                         </div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-white/55 backdrop-blur-md border border-white/80 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0 ${isProductGrid ? 'self-end mt-3' : 'ml-2'}">
+                    <div class="${isProductGrid ? 'hidden' : 'w-8 h-8 rounded-full bg-white/55 backdrop-blur-md border border-white/80 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0 ml-2'}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                         </svg>
