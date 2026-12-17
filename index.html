@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@visualprojectstd — Digital Studio & Assets</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter untuk tipografi tajam seperti referensi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#1E6BFF',
+                            deep: '#0F4CD6',
+                            light: '#EBF3FF',
+                            dark: '#1D1E22',
+                            muted: '#646A73'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================================================
+           GAYA VISUAL LIQUID GLASS & LATAR BELAKANG (TERINSPIRASI REFERENSI)
+           ========================================================================== */
+        body {
+            background-color: #F6F7FA;
+            color: #1D1E22;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Latar belakang grid tipis seperti referensi Solvefy & Design Tips */
+        .bg-subtle-grid {
+            background-size: 44px 44px;
+            background-image: 
+                linear-gradient(to right, rgba(30, 107, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 107, 255, 0.045) 1px, transparent 1px);
+        }
+
+        /* Efek Gelombang / Lingkaran Konsentris Biru Bercahaya (Referensi Connectly & Prospectory) */
+        .ambient-orb-top {
+            background: radial-gradient(circle at 50% 0%, rgba(30, 107, 255, 0.16) 0%, rgba(124, 92, 255, 0.06) 45%, transparent 75%);
+        }
+
+        .ambient-rings-bottom {
+            background: radial-gradient(circle at 50% 100%, rgba(30, 107, 255, 0.25) 0%, rgba(56, 132, 255, 0.10) 38%, transparent 70%);
+        }
+
+        /* Komponen Utama: Liquid Glass Panel */
+        .liquid-glass {
+            background: linear-gradient(
+                145deg, 
+                rgba(255, 255, 255, 0.82) 0%, 
+                rgba(255, 255, 255, 0.48) 100%
+            );
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 
+                0 20px 40px -15px rgba(23, 62, 145, 0.08),
+                0 4px 12px -2px rgba(23, 62, 145, 0.04),
+                inset 0 1px 1px rgba(255, 255, 255, 1),
+                inset 0 -2px 6px rgba(30, 107, 255, 0.05);
+        }
+
+        /* Kartu Produk & Kontak dengan Efek Hover Mengambang + Liquid Specular Highlight */
+        .liquid-item {
+            background: linear-gradient(
+                135deg, 
+                rgba(255, 255, 255, 0.88) 0%, 
+                rgba(248, 250, 255, 0.62) 100%
+            );
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 
+                0 8px 20px -6px rgba(15, 76, 214, 0.07),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .liquid-item:hover {
+            transform: translateY(-2.5px) scale(1.008);
+            background: linear-gradient(
+                135deg, 
+                rgba(255, 255, 255, 0.96) 0%, 
+                rgba(240, 246, 255, 0.85) 100%
+            );
+            border-color: rgba(30, 107, 255, 0.32);
+            box-shadow: 
+                0 16px 30px -8px rgba(30, 107, 255, 0.16),
+                inset 0 1px 1px rgba(255, 255, 255, 1);
+        }
+
+        .liquid-item:active {
+            transform: translateY(0px) scale(0.99);
+        }
+
+        /* Tombol Pill Biru Liquid (Referensi Tombol "Start Connecting" & "Agentic AI") */
+        .liquid-blue-pill {
+            background: linear-gradient(135deg, #2D7BFF 0%, #1659E8 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 
+                0 10px 24px -6px rgba(24, 96, 242, 0.45),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+                inset 0 -2px 4px rgba(9, 44, 130, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .liquid-blue-pill:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 
+                0 14px 28px -6px rgba(24, 96, 242, 0.55),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+        }
+
+        /* Animasi melayang lembut pada badge dekoratif */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-5px) rotate(1deg); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Sembunyikan scrollbar galeri namun tetap bisa di-scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-subtle-grid min-h-screen relative flex flex-col items-center justify-between py-8 px-4 sm:px-6">
+
+    <!-- Elemen Dekoratif Latar Belakang (Cahaya Biru Lembut & Lingkaran Konsentris) -->
+    <div class="fixed inset-0 pointer-events-none ambient-orb-top z-0"></div>
+    <div class="fixed bottom-0 left-0 right-0 h-80 pointer-events-none ambient-rings-bottom z-0"></div>
+    
+    <!-- Lingkaran Kaca Dekoratif di Bawah (Terinspirasi dari lengkungan biru Connectly) -->
+    <div class="fixed -bottom-48 left-1/2 -translate-x-1/2 w-[620px] h-[620px] rounded-full border border-blue-400/20 bg-gradient-to-t from-blue-500/15 to-transparent pointer-events-none z-0"></div>
+    <div class="fixed -bottom-64 left-1/2 -translate-x-1/2 w-[460px] h-[460px] rounded-full border border-blue-400/25 bg-gradient-to-t from-blue-600/20 to-transparent pointer-events-none z-0"></div>
+
+    <!-- Bar Kontrol Admin (TERSEMBUNYI otomatis dari pengunjung biasa, hanya muncul jika mode admin aktif) -->
+    <div id="adminToolbar" class="hidden w-full max-w-md flex items-center justify-between mb-3 relative z-20">
+        <span class="px-3 py-1 rounded-full bg-blue-600/10 border border-blue-200 text-[11px] font-semibold text-brand-blue">
+            Mode Admin Aktif
+        </span>
+        <div class="flex items-center gap-2">
+            <button onclick="lockAdminMode()" 
+                class="liquid-item px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 hover:text-red-500 cursor-pointer">
+                Kunci
+            </button>
+            <button id="toggleEditorBtn" onclick="toggleEditor()" 
+                class="liquid-item px-3.5 py-1.5 rounded-full text-xs font-medium text-brand-dark hover:text-brand-blue flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-brand-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span>Edit Konten</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         KONTAINER UTAMA BIO LINK (MAKSIMAL LEBAR 448px AGAR FOKUS & CLEAN)
+         ========================================================================== -->
+    <main class="w-full max-w-md relative z-10 space-y-6 my-auto">
+
+        <!-- 1. BAGIAN PROFIL SINGKAT -->
+        <section class="liquid-glass rounded-[32px] p-6 sm:p-7 text-center relative overflow-hidden">
+            <!-- Kilau cahaya kaca di sudut kiri atas -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-white/70 rounded-full blur-xl pointer-events-none"></div>
+
+            <!-- Pill Status Kecil (Terinspirasi badge "New | Next-Gen" & "@uiux.hamza") -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-blue-100 shadow-sm mb-5">
+                <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
+                <span id="profileBadge" class="text-[11px] font-semibold tracking-wide text-brand-blue uppercase">Digital Design & Assets</span>
+            </div>
+
+            <!-- Avatar Kaca dengan Ikon Visual (Ketuk 5x untuk memunculkan login Admin) -->
+            <div onclick="handleSecretAdminTap()" class="relative w-20 h-20 mx-auto mb-4 cursor-pointer select-none" title="@visualprojectstd">
+                <div id="profileLogoContainer" class="w-full h-full rounded-[24px] liquid-blue-pill flex items-center justify-center text-white shadow-lg overflow-hidden">
+                    <!-- Logo Monogram Minimalis -->
+                    <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 11L18 26L28 11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="18" cy="11" r="2.5" fill="white" fill-opacity="0.85"/>
+                    </svg>
+                </div>
+                <!-- Floating Glass Tag (Mirip tag miring di referensi gambar) -->
+                <div class="animate-float absolute -bottom-2 -right-5 px-2.5 py-0.5 rounded-full bg-white/95 border border-blue-100 shadow-md text-[10px] font-bold text-brand-blue">
+                    ✦ Studio
+                </div>
+            </div>
+
+            <!-- Nama Profil Utama -->
+            <h1 id="profileHandle" onclick="handleSecretAdminTap()" class="font-display font-extrabold text-2xl sm:text-[26px] tracking-tight text-brand-dark select-none">
+                @visualprojectstd
+            </h1>
+
+            <!-- Bio Singkat -->
+            <p id="profileBio" class="mt-2 text-sm text-brand-muted leading-relaxed max-w-xs mx-auto">
+                Membantu kreator & brand tampil lebih rapi lewat template desain, aset visual, dan produk digital siap pakai.
+            </p>
+
+            <!-- Kolom Profil: Foto 1:1 + Deskripsi Singkat (diatur dari Editor) -->
+            <div id="profileCard" class="hidden mt-5 p-3 rounded-[24px] bg-white/70 border border-white shadow-sm items-center gap-4 text-left">
+                <div id="profileCardPhoto" class="w-28 sm:w-32 aspect-square shrink-0 rounded-[18px] overflow-hidden bg-blue-50 border border-blue-100"></div>
+                <p id="profileCardDesc" class="flex-1 min-w-0 text-sm text-brand-dark/80 leading-relaxed whitespace-pre-line"></p>
+            </div>
+        </section>
+
+        <!-- 2. BAGIAN PRODUK DIGITAL -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <h2 class="font-display font-bold text-xs uppercase tracking-wider text-brand-muted">
+                    Produk Digital
+                </h2>
+                <span class="text-[11px] font-medium text-brand-blue bg-blue-50/90 border border-blue-100 px-2.5 py-0.5 rounded-full">
+                    Akses Instan
+                </span>
+            </div>
+
+            <!-- Daftar Kartu Produk Digital (Di-render otomatis dari konfigurasi) -->
+            <div id="productList" class="space-y-3"></div>
+        </section>
+
+        <!-- 3. BAGIAN KONTAK -->
+        <section class="space-y-3 pt-1">
+            <div class="px-2">
+                <h2 class="font-display font-bold text-xs uppercase tracking-wider text-brand-muted">
+                    Kontak & Kolaborasi
+                </h2>
+            </div>
+
+            <!-- Daftar Tombol Kontak (Di-render otomatis dari konfigurasi) -->
+            <div id="contactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer Minimalis -->
+    <footer class="w-full max-w-md text-center pt-8 pb-2 relative z-10">
+        <p class="text-[11px] font-medium text-brand-muted/80 tracking-wide">
+            © 2026 <span class="text-brand-dark font-semibold">@visualprojectstd</span>
+        </p>
+    </footer>
+
+    <!-- ==========================================================================
+         MODAL LOGIN PIN ADMIN (HANYA MUNCUL JIKA AKSES RAHASIA DIPICU)
+         ========================================================================== -->
+    <div id="adminLoginModal" onclick="if(event.target === this) closeAdminLogin()" 
+         class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] shadow-2xl w-full max-w-xs p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl liquid-blue-pill text-white flex items-center justify-center mx-auto shadow-md">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-display font-bold text-base text-brand-dark">Akses Khusus Admin</h3>
+                <p class="text-xs text-brand-muted mt-1">Masukkan PIN Admin untuk mengedit konten halaman.</p>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN..." 
+                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-center font-display font-bold tracking-widest text-base focus:outline-none focus:border-brand-blue">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeAdminLogin()" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 liquid-blue-pill py-2.5 rounded-full text-xs font-semibold text-white cursor-pointer">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL DETAIL PRODUK DIGITAL (GALERI GAMBAR & DESKRIPSI PANJANG)
+         ========================================================================== -->
+    <div id="productDetailModal" onclick="if(event.target === this) closeProductDetail()" 
+         class="fixed inset-0 z-40 hidden bg-slate-900/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+        <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-t-[32px] sm:rounded-[32px] shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden relative">
+            
+            <!-- Tombol Tutup Mengambang -->
+            <button onclick="closeProductDetail()" 
+                class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-200/80 shadow-md flex items-center justify-center text-slate-600 hover:text-brand-dark cursor-pointer transition-transform active:scale-95">
+                ✕
+            </button>
+
+            <!-- Area Konten Scrollable -->
+            <div class="overflow-y-auto p-6 space-y-5">
+                <!-- Header Produk di Modal -->
+                <div class="flex items-start gap-3.5 pr-8">
+                    <div id="detailModalIcon" class="w-12 h-12 rounded-[16px] shrink-0 flex items-center justify-center text-white liquid-blue-pill overflow-hidden">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="detailModalTag" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100/90 text-brand-blue"></span>
+                        </div>
+                        <h3 id="detailModalTitle" class="font-display font-extrabold text-xl text-brand-dark mt-1 leading-snug"></h3>
+                        <p id="detailModalSubtitle" class="text-xs text-brand-muted mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Galeri Gambar Detail (Horizontal Scroll / Carousel) -->
+                <div id="detailGalleryWrapper" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">Preview Detail</span>
+                        <span id="detailImageCounter" class="text-[11px] text-brand-blue font-medium"></span>
+                    </div>
+                    <div id="detailModalGallery" class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
+                        <!-- Gambar detail dirender di sini -->
+                    </div>
+                </div>
+
+                <!-- Deskripsi Panjang Produk -->
+                <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/60 space-y-1.5">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-brand-dark">Tentang Produk Ini</h4>
+                    <p id="detailModalLongDesc" class="text-sm text-brand-muted leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <!-- Footer CTA Beli / Akses Produk -->
+            <div class="p-5 bg-white/90 border-t border-slate-100">
+                <a id="detailModalCta" href="#" target="_blank" rel="noopener noreferrer"
+                   class="liquid-blue-pill w-full py-3.5 px-6 rounded-full text-sm font-display font-bold text-white flex items-center justify-center gap-2">
+                    <span>Dapatkan Produk Sekarang</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL PANEL EDIT PRAKTIS (UNTUK MENGEDIT PROFIL, PRODUK, ICON, GAMBAR & KONTAK)
+         ========================================================================== -->
+    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-xl border border-white rounded-[28px] shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base text-brand-dark">Edit Halaman Bio</h3>
+                    <p class="text-xs text-brand-muted">Atur profil, ikon produk, gambar detail, deskripsi panjang & kontak.</p>
+                </div>
+                <button onclick="toggleEditor()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Isi Form Editor -->
+            <div class="p-6 overflow-y-auto space-y-6 text-sm">
+                <!-- Edit Profil -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">1. Profil Singkat</label>
+                    
+                    <!-- Kolom Ganti Logo / Foto Profil -->
+                    <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3.5">
+                        <div id="editLogoPreview" class="w-14 h-14 rounded-[18px] liquid-blue-pill shrink-0 flex items-center justify-center text-white overflow-hidden shadow-sm">
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-brand-blue text-[11px] font-semibold cursor-pointer transition-colors">
+                                    <span>+ Upload Logo</span>
+                                    <input type="file" accept="image/*" onchange="handleProfileLogoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="resetProfileLogoField()" class="px-2.5 py-1.5 rounded-full bg-white border border-slate-200 hover:text-red-500 text-[11px] font-medium text-slate-500 cursor-pointer">
+                                    Reset Logo
+                                </button>
+                            </div>
+                            <input id="editLogoUrl" type="text" oninput="updateEditLogoPreview(this.value)" placeholder="Atau tempel URL gambar logo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-brand-blue">
+                        </div>
+                    </div>
+
+                    <!-- Kolom Profil: Foto 1:1 (kiri) + Deskripsi Singkat (kanan) -->
+                    <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+                        <span class="block text-xs text-slate-500 mb-2">Kolom Profil (Foto 1:1 & Deskripsi)</span>
+                        <div class="flex items-stretch gap-3.5">
+                            <div class="w-28 sm:w-32 shrink-0 space-y-2">
+                                <div id="editProfilePhotoPreview" class="w-full aspect-square rounded-[18px] bg-white border border-dashed border-slate-300 overflow-hidden flex items-center justify-center text-slate-400 text-[11px] text-center">
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <label class="flex-1 inline-flex items-center justify-center px-2 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-brand-blue text-[11px] font-semibold cursor-pointer transition-colors">
+                                        <span>+ Foto</span>
+                                        <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="resetProfilePhotoField()" title="Hapus foto" class="w-7 h-7 shrink-0 rounded-full bg-white border border-slate-200 hover:text-red-500 text-[11px] text-slate-500 cursor-pointer">✕</button>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0 flex flex-col gap-2">
+                                <textarea id="editProfileDesc" placeholder="Tulis deskripsi singkat tentang Anda / studio..." class="flex-1 min-h-[7rem] w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white resize-none focus:outline-none focus:border-brand-blue"></textarea>
+                                <input id="editProfilePhotoUrl" type="text" oninput="updateEditProfilePhotoPreview(this.value)" placeholder="Atau tempel URL foto..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-brand-blue">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <span class="text-xs text-slate-500">Badge Atas</span>
+                            <input id="editBadge" type="text" class="mt-1 w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-blue">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500">Nama Profil</span>
+                            <input id="editHandle" type="text" class="mt-1 w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-blue">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500">Deskripsi Singkat</span>
+                        <textarea id="editBio" rows="2" class="mt-1 w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-blue"></textarea>
+                    </div>
+                </div>
+
+                <!-- Edit Produk Digital -->
+                <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">2. Produk Digital (Ikon, Galeri & Deskripsi)</label>
+                        <button type="button" onclick="addProductField()" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Produk</button>
+                    </div>
+                    <div id="editProductsContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- Edit Kontak -->
+                <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">3. Kontak</label>
+                        <button type="button" onclick="addContactField()" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Kontak</button>
+                    </div>
+                    <div id="editContactsContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="resetDefaultData()" class="text-xs font-medium text-slate-500 hover:text-red-500 cursor-pointer">
+                    Reset Default
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="toggleEditor()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button onclick="saveChanges()" class="liquid-blue-pill px-5 py-2 rounded-full text-xs font-semibold text-white cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast Sederhana (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-brand-dark text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        Perubahan disimpan!
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPT KONFIGURASI DATA & LOGIKA INTERAKSI
+         (Cukup edit bagian DEFAULT_DATA di bawah ini jika ingin mengubah permanen di kode)
+         ========================================================================== -->
+    <script>
+        const DEFAULT_DATA = {
+            profile: {
+                logoUrl: "",
+                photoUrl: "",
+                profileDesc: "",
+                badge: "Digital Design & Assets",
+                handle: "@visualprojectstd",
+                bio: "Membantu kreator & brand tampil lebih rapi lewat template desain, aset visual, dan produk digital siap pakai."
+            },
+            products: [
+                {
+                    title: "Liquid Glass UI & Social Kit",
+                    subtitle: "50+ Template Figma & Canva siap edit",
+                    tag: "Terlaris",
+                    url: "https://lynk.id",
+                    icon: "layers",
+                    customIconUrl: "",
+                    longDescription: "Koleksi lengkap 50+ komponen desain bergaya Liquid Glass modern yang dirancang khusus untuk kebutuhan feed Instagram, story, presentasi pitch deck, dan landing page.\n\nYang Anda dapatkan:\n• File master Figma & link template Canva\n• Panduan palet warna & tipografi siap pakai\n• Akses update aset gratis selamanya",
+                    detailImages: [
+                        "https://placehold.co/600x400/1E6BFF/FFFFFF?text=Preview+01+-+Liquid+UI+Kit",
+                        "https://placehold.co/600x400/EBF3FF/1E6BFF?text=Preview+02+-+50%2B+Templates"
+                    ]
+                },
+                {
+                    title: "Minimalist Carousel Pack 2026",
+                    subtitle: "Template konten edukasi & personal branding",
+                    tag: "Baru",
+                    url: "https://gumroad.com",
+                    icon: "sparkles",
+                    customIconUrl: "",
+                    longDescription: "Tingkatkan retensi audiens dan simpanan (save) postingan Anda dengan struktur layout microblog yang bersih, kontras tinggi, dan mudah dibaca.\n\nCocok untuk kreator edukasi, UI/UX designer, agensi digital, maupun personal brand.",
+                    detailImages: [
+                        "https://placehold.co/600x400/0F4CD6/FFFFFF?text=Carousel+Layout+System",
+                        "https://placehold.co/600x400/F6F7FA/1D1E22?text=Typography+%26+Grid+Guide"
+                    ]
+                },
+                {
+                    title: "Notion Creator Workspace",
+                    subtitle: "Sistem manajemen proyek & kalender konten",
+                    tag: "Template",
+                    url: "https://notion.so",
+                    icon: "grid",
+                    customIconUrl: "",
+                    longDescription: "Satu ruang kerja terpadu di Notion untuk merencanakan ide konten harian, melacak progres proyek klien, hingga mencatat pemasukan produk digital secara otomatis.",
+                    detailImages: [
+                        "https://placehold.co/600x400/1D1E22/FFFFFF?text=Creator+Dashboard+View"
+                    ]
+                }
+            ],
+            contacts: [
+                {
+                    label: "WhatsApp",
+                    value: "Chat Cepat",
+                    url: "https://wa.me/6281234567890",
+                    type: "whatsapp"
+                },
+                {
+                    label: "Instagram",
+                    value: "@visualprojectstd",
+                    url: "https://instagram.com/visualprojectstd",
+                    type: "instagram"
+                },
+                {
+                    label: "Email",
+                    value: "Halo Studio",
+                    url: "mailto:hello@visualprojectstd.com",
+                    type: "email"
+                },
+                {
+                    label: "Threads / X",
+                    value: "Update Harian",
+                    url: "https://threads.net",
+                    type: "social"
+                },
+                {
+                    label: "TikTok",
+                    value: "@visualprojectstd",
+                    url: "https://tiktok.com/@visualprojectstd",
+                    type: "tiktok"
+                }
+            ]
+        };
+
+        // Memuat data dari localStorage jika pernah diedit lewat tombol Edit, atau gunakan DEFAULT_DATA
+        let siteData = JSON.parse(localStorage.getItem('visualprojectstd_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+        // Kumpulan Ikon SVG Bersih (Bisa dipilih di kolom Ikon Produk)
+        const ICONS = {
+            layers: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+            sparkles: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
+            grid: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+            palette: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="16.5" cy="11.5" r="1"/></svg>`,
+            folder: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>`,
+            box: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>`,
+            book: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+            whatsapp: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21l1.65-3.8a9 9 0 113.4 2.9L3 21"/></svg>`,
+            instagram: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`,
+            email: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`,
+            tiktok: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>`,
+            social: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`
+        };
+
+        // Helper untuk merender logo profil (gambar kustom atau monogram bawaan)
+        const DEFAULT_LOGO_SVG = `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 11L18 26L28 11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="11" r="2.5" fill="white" fill-opacity="0.85"/></svg>`;
+
+        function renderProfileLogoHTML(logoUrl) {
+            if (logoUrl && logoUrl.trim() !== '') {
+                return `<img src="${logoUrl}" alt="Logo Profil" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-full h-full object-cover">
+                        <span class="hidden w-full h-full items-center justify-center">${DEFAULT_LOGO_SVG}</span>`;
+            }
+            return DEFAULT_LOGO_SVG;
+        }
+
+        // Helper untuk merender ikon produk (baik URL gambar kustom maupun ikon SVG bawaan)
+        function renderProductIconHTML(item) {
+            if (item.customIconUrl && item.customIconUrl.trim() !== '') {
+                return `<img src="${item.customIconUrl}" alt="${item.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-full h-full object-cover">
+                        <span class="hidden w-full h-full items-center justify-center">${ICONS[item.icon] || ICONS.layers}</span>`;
+            }
+            return ICONS[item.icon] || ICONS.layers;
+        }
+
+        // Fungsi Render Utama ke Halaman
+        function renderPage() {
+            // 1. Render Profil
+            document.getElementById('profileLogoContainer').innerHTML = renderProfileLogoHTML(siteData.profile.logoUrl);
+            document.getElementById('profileBadge').textContent = siteData.profile.badge;
+            document.getElementById('profileHandle').textContent = siteData.profile.handle;
+            document.getElementById('profileBio').textContent = siteData.profile.bio;
+
+            // Kolom Profil (foto 1:1 + deskripsi singkat)
+            const photoUrl = (siteData.profile.photoUrl || '').trim();
+            const profileDesc = (siteData.profile.profileDesc || '').trim();
+            const profileCard = document.getElementById('profileCard');
+            const profileCardPhoto = document.getElementById('profileCardPhoto');
+            profileCardPhoto.innerHTML = '';
+            if (photoUrl) {
+                const img = document.createElement('img');
+                img.src = photoUrl;
+                img.alt = 'Foto Profil';
+                img.className = 'w-full h-full object-cover';
+                img.onerror = () => { profileCardPhoto.classList.add('hidden'); };
+                profileCardPhoto.appendChild(img);
+                profileCardPhoto.classList.remove('hidden');
+            } else {
+                profileCardPhoto.classList.add('hidden');
+            }
+            document.getElementById('profileCardDesc').textContent = profileDesc;
+            document.getElementById('profileCardDesc').classList.toggle('hidden', !profileDesc);
+            profileCard.classList.toggle('hidden', !photoUrl && !profileDesc);
+            profileCard.classList.toggle('flex', !!(photoUrl || profileDesc));
+
+            // 2. Render Produk Digital (Klik membuka Modal Detail Produk)
+            const productListEl = document.getElementById('productList');
+            productListEl.innerHTML = siteData.products.map((item, idx) => `
+                <button type="button" onclick="openProductDetail(${idx})"
+                   class="liquid-item group w-full text-left flex items-center justify-between p-4 rounded-[22px] cursor-pointer">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <!-- Ikon App Squircle Biru -->
+                        <div class="w-11 h-11 rounded-[15px] shrink-0 overflow-hidden flex items-center justify-center ${idx === 0 ? 'liquid-blue-pill text-white' : 'bg-blue-500/10 text-brand-blue border border-blue-200/70'}">
+                            ${renderProductIconHTML(item)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-display font-bold text-[15px] text-brand-dark truncate group-hover:text-brand-blue transition-colors">
+                                    ${item.title}
+                                </h3>
+                                ${item.tag ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100/80 text-brand-blue">${item.tag}</span>` : ''}
+                            </div>
+                            <p class="text-xs text-brand-muted truncate mt-0.5">
+                                ${item.subtitle}
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Panah Kanan Halus -->
+                    <div class="w-8 h-8 rounded-full bg-white/80 border border-slate-100 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0 ml-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </button>
+            `).join('');
+
+            // 3. Render Kontak
+            const contactListEl = document.getElementById('contactList');
+            contactListEl.innerHTML = siteData.contacts.map(contact => `
+                <a href="${contact.url}" target="_blank" rel="noopener noreferrer"
+                   class="liquid-item group flex items-center gap-3 p-3.5 rounded-[20px]">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50/90 border border-blue-100/80 text-brand-blue flex items-center justify-center shrink-0 group-hover:bg-brand-blue group-hover:text-white transition-colors">
+                        ${ICONS[contact.type] || ICONS.social}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-display font-bold text-xs text-brand-dark group-hover:text-brand-blue transition-colors">
+                            ${contact.label}
+                        </div>
+                        <div class="text-[11px] text-brand-muted truncate">
+                            ${contact.value}
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        // ==========================================================================
+        // MODAL DETAIL PRODUK DIGITAL (GALERI GAMBAR & DESKRIPSI PANJANG)
+        // ==========================================================================
+        function openProductDetail(index) {
+            const product = siteData.products[index];
+            if (!product) return;
+
+            // Isi Ikon, Tag, Judul, Subjudul
+            document.getElementById('detailModalIcon').innerHTML = renderProductIconHTML(product);
+            const tagEl = document.getElementById('detailModalTag');
+            if (product.tag) {
+                tagEl.textContent = product.tag;
+                tagEl.classList.remove('hidden');
+            } else {
+                tagEl.classList.add('hidden');
+            }
+            document.getElementById('detailModalTitle').textContent = product.title;
+            document.getElementById('detailModalSubtitle').textContent = product.subtitle;
+
+            // Isi Galeri Gambar Detail
+            const galleryWrapper = document.getElementById('detailGalleryWrapper');
+            const galleryEl = document.getElementById('detailModalGallery');
+            const counterEl = document.getElementById('detailImageCounter');
+            const validImages = (product.detailImages || []).filter(img => img && img.trim() !== '');
+
+            if (validImages.length > 0) {
+                galleryWrapper.classList.remove('hidden');
+                counterEl.textContent = `${validImages.length} Gambar`;
+                galleryEl.innerHTML = validImages.map((imgUrl, i) => `
+                    <div class="snap-center shrink-0 ${validImages.length > 1 ? 'w-[85%]' : 'w-full'} aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-sm">
+                        <img src="${imgUrl}" alt="Detail ${i + 1}" 
+                             onerror="this.src='https://placehold.co/600x375/EBF3FF/1E6BFF?text=Gambar+Detail+${i + 1}'"
+                             class="w-full h-full object-cover">
+                    </div>
+                `).join('');
+            } else {
+                galleryWrapper.classList.add('hidden');
+            }
+
+            // Isi Deskripsi Panjang
+            document.getElementById('detailModalLongDesc').textContent = product.longDescription || product.subtitle || 'Tidak ada deskripsi tambahan.';
+
+            // Isi Link CTA
+            document.getElementById('detailModalCta').href = product.url || '#';
+
+            // Tampilkan Modal
+            document.getElementById('productDetailModal').classList.remove('hidden');
+        }
+
+        function closeProductDetail() {
+            document.getElementById('productDetailModal').classList.add('hidden');
+        }
+
+        // ==========================================================================
+        // LOGIKA PANEL EDIT LANGSUNG (LIVE EDITOR)
+        // ==========================================================================
+        function toggleEditor() {
+            const modal = document.getElementById('editorModal');
+            const isHidden = modal.classList.contains('hidden');
+            
+            if (isHidden) {
+                populateEditorForm();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function populateEditorForm() {
+            const currentLogo = siteData.profile.logoUrl || '';
+            document.getElementById('editLogoUrl').value = currentLogo;
+            updateEditLogoPreview(currentLogo);
+            document.getElementById('editBadge').value = siteData.profile.badge;
+            document.getElementById('editHandle').value = siteData.profile.handle;
+            document.getElementById('editBio').value = siteData.profile.bio;
+            const currentPhoto = siteData.profile.photoUrl || '';
+            document.getElementById('editProfilePhotoUrl').value = currentPhoto;
+            updateEditProfilePhotoPreview(currentPhoto);
+            document.getElementById('editProfileDesc').value = siteData.profile.profileDesc || '';
+
+            const prodContainer = document.getElementById('editProductsContainer');
+            prodContainer.innerHTML = '';
+            siteData.products.forEach((p) => addProductField(p));
+
+            const contactContainer = document.getElementById('editContactsContainer');
+            contactContainer.innerHTML = '';
+            siteData.contacts.forEach((c) => addContactField(c));
+        }
+
+        function updateEditLogoPreview(url) {
+            document.getElementById('editLogoPreview').innerHTML = renderProfileLogoHTML(url);
+        }
+
+        function resetProfileLogoField() {
+            document.getElementById('editLogoUrl').value = '';
+            updateEditLogoPreview('');
+        }
+
+        function handleProfileLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const SIZE = 320;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > SIZE) { height = Math.round((height * SIZE) / width); width = SIZE; }
+                    } else {
+                        if (height > SIZE) { width = Math.round((width * SIZE) / height); height = SIZE; }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const dataUrl = canvas.toDataURL('image/png');
+                    document.getElementById('editLogoUrl').value = dataUrl;
+                    updateEditLogoPreview(dataUrl);
+                    showToast('Logo profil siap disimpan');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // Kolom Profil: pratinjau, reset & upload foto (dipotong tengah menjadi 1:1)
+        function updateEditProfilePhotoPreview(url) {
+            const box = document.getElementById('editProfilePhotoPreview');
+            box.innerHTML = '';
+            if (url && url.trim() !== '') {
+                const img = document.createElement('img');
+                img.src = url.trim();
+                img.alt = 'Foto Profil';
+                img.className = 'w-full h-full object-cover';
+                img.onerror = () => { box.innerHTML = '<span class="px-2">Foto tidak dapat dimuat</span>'; };
+                box.appendChild(img);
+            } else {
+                box.innerHTML = '<span class="px-2">Foto 1:1<br>(medium)</span>';
+            }
+        }
+
+        function resetProfilePhotoField() {
+            document.getElementById('editProfilePhotoUrl').value = '';
+            updateEditProfilePhotoPreview('');
+        }
+
+        function handleProfilePhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const SIZE = 480;
+                    const side = Math.min(img.width, img.height);
+                    const sx = Math.round((img.width - side) / 2);
+                    const sy = Math.round((img.height - side) / 2);
+                    const out = Math.min(SIZE, side);
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = out;
+                    canvas.height = out;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    document.getElementById('editProfilePhotoUrl').value = dataUrl;
+                    updateEditProfilePhotoPreview(dataUrl);
+                    showToast('Foto profil siap disimpan');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function addProductField(data = { title: '', subtitle: '', tag: '', url: 'https://', icon: 'layers', customIconUrl: '', longDescription: '', detailImages: [] }) {
+            const container = document.getElementById('editProductsContainer');
+            const div = document.createElement('div');
+            div.className = 'p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3 product-field-group';
+            div._imagesList = Array.isArray(data.detailImages) ? [...data.detailImages] : [];
+
+            const iconOptions = [
+                { val: 'layers', label: 'Layers (UI Kit)' },
+                { val: 'sparkles', label: 'Sparkles (Template)' },
+                { val: 'grid', label: 'Grid (Workspace)' },
+                { val: 'palette', label: 'Palette (Desain)' },
+                { val: 'folder', label: 'Folder (Bundle)' },
+                { val: 'box', label: 'Box (Produk)' },
+                { val: 'book', label: 'Book (E-Book)' }
+            ];
+
+            div.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Item Produk Digital</span>
+                    <button type="button" onclick="this.closest('.product-field-group').remove()" class="text-xs text-red-500 hover:underline cursor-pointer">Hapus Produk</button>
+                </div>
+
+                <!-- Judul & Badge Tag -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" placeholder="Judul Produk" value="${data.title}" class="prod-title sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                    <input type="text" placeholder="Tag (cth: Terlaris)" value="${data.tag}" class="prod-tag px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                </div>
+
+                <!-- Kolom Khusus Mengubah Ikon Produk Digital -->
+                <div class="p-3 rounded-xl bg-white border border-blue-100/90 space-y-2">
+                    <label class="block text-[11px] font-semibold text-brand-blue">Ikon Produk Digital</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select class="prod-icon px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:border-brand-blue">
+                            ${iconOptions.map(opt => `<option value="${opt.val}" ${(data.icon || 'layers') === opt.val ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                        </select>
+                        <input type="text" placeholder="Atau URL Gambar Ikon Kustom..." value="${data.customIconUrl || ''}" class="prod-custom-icon px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:border-brand-blue">
+                    </div>
+                </div>
+
+                <!-- Deskripsi Singkat & Link Tujuan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" placeholder="Deskripsi singkat di kartu" value="${data.subtitle}" class="prod-sub px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                    <input type="text" placeholder="URL Beli / Akses (https://...)" value="${data.url}" class="prod-url px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-blue-600">
+                </div>
+
+                <!-- Galeri Foto Detail (Upload dari Galeri Perangkat + URL) -->
+                <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <label class="text-[11px] font-semibold text-slate-700">Foto Detail Produk (Galeri)</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-brand-blue text-[11px] font-semibold cursor-pointer transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>+ Upload dari Galeri</span>
+                            <input type="file" accept="image/*" multiple class="prod-gallery-file hidden">
+                        </label>
+                    </div>
+
+                    <!-- Preview Thumbnail Foto yang Terpasang -->
+                    <div class="prod-gallery-preview flex gap-2 overflow-x-auto pb-1"></div>
+
+                    <!-- Input Tambah Link Gambar Manual (Opsional) -->
+                    <div class="flex gap-1.5">
+                        <input type="text" placeholder="Atau tempel URL gambar lalu klik Tambah..." class="prod-url-img-input flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50">
+                        <button type="button" class="prod-add-url-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">Tambah</button>
+                    </div>
+                </div>
+
+                <!-- Deskripsi Panjang Produk -->
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Panjang Produk (Muncul saat produk diklik)</label>
+                    <textarea rows="3" placeholder="Tuliskan detail lengkap fitur, isi paket, atau manfaat produk..." class="prod-long-desc w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white leading-relaxed">${data.longDescription || ''}</textarea>
+                </div>
+            `;
+
+            const previewContainer = div.querySelector('.prod-gallery-preview');
+            function refreshThumbnails() {
+                if (div._imagesList.length === 0) {
+                    previewContainer.innerHTML = `<span class="text-[11px] text-slate-400 italic py-1">Belum ada foto detail. Klik "+ Upload dari Galeri" di atas.</span>`;
+                    return;
+                }
+                previewContainer.innerHTML = div._imagesList.map((src, idx) => `
+                    <div class="relative w-16 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 group bg-slate-100">
+                        <img src="${src}" class="w-full h-full object-cover">
+                        <button type="button" data-idx="${idx}" class="remove-thumb-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">✕</button>
+                    </div>
+                `).join('');
+
+                previewContainer.querySelectorAll('.remove-thumb-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        const removeIndex = parseInt(btn.getAttribute('data-idx'), 10);
+                        div._imagesList.splice(removeIndex, 1);
+                        refreshThumbnails();
+                    };
+                });
+            }
+
+            // Event Upload File Langsung dari Galeri Perangkat (Dengan Kompresi Ringan)
+            const fileInput = div.querySelector('.prod-gallery-file');
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []);
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const MAX_WIDTH = 900;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > MAX_WIDTH) {
+                                height = Math.round((height * MAX_WIDTH) / width);
+                                width = MAX_WIDTH;
+                            }
+
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                            div._imagesList.push(compressedDataUrl);
+                            refreshThumbnails();
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+                fileInput.value = '';
+            });
+
+            // Event Tambah URL Gambar Manual
+            const urlInput = div.querySelector('.prod-url-img-input');
+            div.querySelector('.prod-add-url-btn').onclick = () => {
+                const val = urlInput.value.trim();
+                if (val) {
+                    div._imagesList.push(val);
+                    urlInput.value = '';
+                    refreshThumbnails();
+                }
+            };
+
+            refreshThumbnails();
+            container.appendChild(div);
+        }
+
+        function addContactField(data = { label: '', value: '', url: 'https://', type: 'social' }) {
+            const container = document.getElementById('editContactsContainer');
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-12 gap-2 items-center contact-field-group';
+            div.innerHTML = `
+                <input type="text" placeholder="Platform" value="${data.label}" class="cont-label col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                <input type="text" placeholder="Teks" value="${data.value}" class="cont-val col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                <input type="text" placeholder="Link URL" value="${data.url}" class="cont-url col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-blue-600">
+                <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-center text-xs text-slate-400 hover:text-red-500 cursor-pointer">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function saveChanges() {
+            if (!isAdminAuthenticated) return;
+
+            siteData.profile.logoUrl = document.getElementById('editLogoUrl').value.trim();
+            siteData.profile.badge = document.getElementById('editBadge').value.trim();
+            siteData.profile.handle = document.getElementById('editHandle').value.trim();
+            siteData.profile.bio = document.getElementById('editBio').value.trim();
+            siteData.profile.photoUrl = document.getElementById('editProfilePhotoUrl').value.trim();
+            siteData.profile.profileDesc = document.getElementById('editProfileDesc').value.trim();
+
+            const prodGroups = document.querySelectorAll('.product-field-group');
+            siteData.products = Array.from(prodGroups).map((group) => {
+                return {
+                    title: group.querySelector('.prod-title').value.trim() || 'Produk Digital',
+                    tag: group.querySelector('.prod-tag').value.trim(),
+                    icon: group.querySelector('.prod-icon').value,
+                    customIconUrl: group.querySelector('.prod-custom-icon').value.trim(),
+                    subtitle: group.querySelector('.prod-sub').value.trim(),
+                    url: group.querySelector('.prod-url').value.trim() || '#',
+                    detailImages: group._imagesList || [],
+                    longDescription: group.querySelector('.prod-long-desc').value.trim()
+                };
+            });
+
+            const contGroups = document.querySelectorAll('.contact-field-group');
+            siteData.contacts = Array.from(contGroups).map(group => {
+                const label = group.querySelector('.cont-label').value.trim() || 'Kontak';
+                const lower = label.toLowerCase();
+                let type = 'social';
+                if (lower.includes('wa') || lower.includes('whats')) type = 'whatsapp';
+                else if (lower.includes('ig') || lower.includes('insta')) type = 'instagram';
+                else if (lower.includes('mail')) type = 'email';
+                else if (lower.includes('tiktok')) type = 'tiktok';
+
+                return {
+                    label: label,
+                    value: group.querySelector('.cont-val').value.trim(),
+                    url: group.querySelector('.cont-url').value.trim() || '#',
+                    type: type
+                };
+            });
+
+            try {
+                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
+                renderPage();
+                toggleEditor();
+                showToast('Tampilan & foto galeri disimpan!');
+            } catch (err) {
+                showToast('Ukuran foto terlalu besar, kurangi jumlah foto.');
+            }
+        }
+
+        // ==========================================================================
+        // KEAMANAN & MODE ADMIN TERSEMBUNYI
+        // ==========================================================================
+        const ADMIN_PIN = "2026"; // Ubah PIN Admin Anda di sini
+        let isAdminAuthenticated = sessionStorage.getItem('vp_admin_auth') === 'true';
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        function updateAdminUI() {
+            const toolbar = document.getElementById('adminToolbar');
+            if (isAdminAuthenticated) {
+                toolbar.classList.remove('hidden');
+            } else {
+                toolbar.classList.add('hidden');
+            }
+        }
+
+        // Pemicu rahasia: Ketuk logo/nama profil 5x dengan cepat untuk memunculkan login PIN
+        function handleSecretAdminTap() {
+            if (isAdminAuthenticated) return;
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openAdminLogin();
+            }
+        }
+
+        function openAdminLogin() {
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const enteredPin = document.getElementById('adminPinInput').value.trim();
+            if (enteredPin === ADMIN_PIN) {
+                isAdminAuthenticated = true;
+                sessionStorage.setItem('vp_admin_auth', 'true');
+                closeAdminLogin();
+                updateAdminUI();
+                showToast('Selamat datang, Admin!');
+            } else {
+                showToast('PIN Admin salah!');
+                document.getElementById('adminPinInput').value = '';
+            }
+        }
+
+        function lockAdminMode() {
+            isAdminAuthenticated = false;
+            sessionStorage.removeItem('vp_admin_auth');
+            updateAdminUI();
+            showToast('Mode Admin dikunci & disembunyikan');
+        }
+
+        // Cek otomatis jika URL dibuka dengan parameter ?admin
+        function checkAdminUrlParam() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('admin') && !isAdminAuthenticated) {
+                openAdminLogin();
+            }
+            updateAdminUI();
+        }
+
+        function resetDefaultData() {
+            localStorage.removeItem('visualprojectstd_data_v2');
+            siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            renderPage();
+            toggleEditor();
+            showToast('Dikembalikan ke pengaturan awal');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        // Jalankan inisialisasi pertama kali
+        checkAdminUrlParam();
+        renderPage();
+    </script>
+</body>
+</html>
