@@ -6,7 +6,9 @@
     <title>@visualprojectstd — Digital Studio & Assets</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter untuk tipografi tajam seperti referensi -->
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +37,7 @@
 
     <style>
         /* ==========================================================================
-           GAYA VISUAL LIQUID GLASS & LATAR BELAKANG (TERINSPIRASI REFERENSI)
+           GAYA VISUAL LIQUID GLASS & LATAR BELAKANG
            ========================================================================== */
         body {
             background-color: #F6F7FA;
@@ -44,7 +46,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Latar belakang grid tipis seperti referensi Solvefy & Design Tips */
         .bg-subtle-grid {
             background-size: 44px 44px;
             background-image: 
@@ -52,7 +53,6 @@
                 linear-gradient(to bottom, rgba(30, 107, 255, 0.045) 1px, transparent 1px);
         }
 
-        /* Efek Gelombang / Lingkaran Konsentris Biru Bercahaya (Referensi Connectly & Prospectory) */
         .ambient-orb-top {
             background: radial-gradient(circle at 50% 0%, rgba(30, 107, 255, 0.16) 0%, rgba(124, 92, 255, 0.06) 45%, transparent 75%);
         }
@@ -61,57 +61,114 @@
             background: radial-gradient(circle at 50% 100%, rgba(30, 107, 255, 0.25) 0%, rgba(56, 132, 255, 0.10) 38%, transparent 70%);
         }
 
-        /* Komponen Utama: Liquid Glass Panel */
         .liquid-glass {
             background: linear-gradient(
                 145deg, 
-                rgba(255, 255, 255, 0.82) 0%, 
-                rgba(255, 255, 255, 0.48) 100%
+                rgba(255, 255, 255, 0.42) 0%, 
+                rgba(255, 255, 255, 0.16) 100%
             );
-            backdrop-filter: blur(22px) saturate(160%);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(26px) saturate(190%);
+            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.78);
             box-shadow: 
-                0 20px 40px -15px rgba(23, 62, 145, 0.08),
-                0 4px 12px -2px rgba(23, 62, 145, 0.04),
-                inset 0 1px 1px rgba(255, 255, 255, 1),
-                inset 0 -2px 6px rgba(30, 107, 255, 0.05);
+                0 22px 44px -14px rgba(23, 62, 145, 0.10),
+                0 4px 14px -2px rgba(23, 62, 145, 0.05),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 10px rgba(30, 107, 255, 0.08);
         }
 
-        /* Kartu Produk & Kontak dengan Efek Hover Mengambang + Liquid Specular Highlight */
         .liquid-item {
+            position: relative;
+            overflow: hidden;
             background: linear-gradient(
                 135deg, 
-                rgba(255, 255, 255, 0.88) 0%, 
-                rgba(248, 250, 255, 0.62) 100%
+                rgba(255, 255, 255, 0.48) 0%, 
+                rgba(245, 249, 255, 0.18) 100%
             );
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(18px) saturate(185%);
+            -webkit-backdrop-filter: blur(18px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
             box-shadow: 
-                0 8px 20px -6px rgba(15, 76, 214, 0.07),
-                inset 0 1px 0 rgba(255, 255, 255, 1);
-            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+                0 10px 24px -6px rgba(15, 76, 214, 0.07),
+                inset 0 1px 1px rgba(255, 255, 255, 0.92),
+                inset 0 -2px 6px rgba(30, 107, 255, 0.05);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), 
+                        background 0.35s ease, 
+                        border-color 0.35s ease, 
+                        box-shadow 0.35s ease;
+        }
+
+        .liquid-glass::before,
+        .liquid-item::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 255, 255, 0.72) 0%,
+                rgba(130, 185, 255, 0.24) 38%,
+                transparent 72%
+            );
+            transition: opacity 0.35s ease;
+            z-index: 1;
+        }
+
+        .liquid-item::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 55%;
+            height: 200%;
+            pointer-events: none;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                transparent 100%
+            );
+            transform: skewX(-22deg);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1;
+        }
+
+        .liquid-glass:hover::before,
+        .liquid-item:hover::before {
+            opacity: 1;
+        }
+
+        .liquid-item:hover::after {
+            left: 135%;
+        }
+
+        .liquid-glass > *,
+        .liquid-item > * {
+            position: relative;
+            z-index: 2;
         }
 
         .liquid-item:hover {
-            transform: translateY(-2.5px) scale(1.008);
+            transform: translateY(-3px) scale(1.012);
             background: linear-gradient(
                 135deg, 
-                rgba(255, 255, 255, 0.96) 0%, 
-                rgba(240, 246, 255, 0.85) 100%
+                rgba(255, 255, 255, 0.62) 0%, 
+                rgba(235, 245, 255, 0.28) 100%
             );
-            border-color: rgba(30, 107, 255, 0.32);
+            border-color: rgba(255, 255, 255, 0.98);
             box-shadow: 
-                0 16px 30px -8px rgba(30, 107, 255, 0.16),
-                inset 0 1px 1px rgba(255, 255, 255, 1);
+                0 18px 34px -8px rgba(30, 107, 255, 0.18),
+                0 0 0 1px rgba(30, 107, 255, 0.15),
+                inset 0 1.5px 2px rgba(255, 255, 255, 1),
+                inset 0 -3px 8px rgba(30, 107, 255, 0.10);
         }
 
         .liquid-item:active {
-            transform: translateY(0px) scale(0.99);
+            transform: translateY(0px) scale(0.985);
         }
 
-        /* Tombol Pill Biru Liquid (Referensi Tombol "Start Connecting" & "Agentic AI") */
         .liquid-blue-pill {
             background: linear-gradient(135deg, #2D7BFF 0%, #1659E8 100%);
             border: 1px solid rgba(255, 255, 255, 0.45);
@@ -129,7 +186,6 @@
                 inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
         }
 
-        /* Animasi melayang lembut pada badge dekoratif */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(-2deg); }
             50% { transform: translateY(-5px) rotate(1deg); }
@@ -138,7 +194,6 @@
             animation: floatSlow 5s ease-in-out infinite;
         }
 
-        /* Sembunyikan scrollbar galeri namun tetap bisa di-scroll */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -146,64 +201,236 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* ==========================================================================
+           EFEK OPTIK LIQUID GLASS DINAMIS & SCROLL LIQUIFY (CHROMATIC REFRACTION)
+           ========================================================================== */
+        .liquid-cursor-droplet {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 58px;
+            height: 58px;
+            pointer-events: none;
+            z-index: 35;
+            opacity: 0;
+            border-radius: 54% 46% 42% 58% / 58% 44% 56% 42%;
+            background: radial-gradient(
+                circle at 30% 26%,
+                rgba(255, 255, 255, 0.85) 0%,
+                rgba(255, 255, 255, 0.16) 38%,
+                rgba(30, 107, 255, 0.10) 74%,
+                rgba(255, 196, 60, 0.16) 100%
+            );
+            backdrop-filter: url(#liquid-glass-refract) blur(1px) contrast(1.14) saturate(1.5);
+            -webkit-backdrop-filter: blur(1.5px) contrast(1.14) saturate(1.5);
+            box-shadow:
+                inset 2px 2px 6px rgba(255, 255, 255, 0.98),
+                inset -3px -4px 8px rgba(30, 107, 255, 0.38),
+                inset 1.5px -2px 5px rgba(255, 150, 30, 0.34),
+                inset -1.5px 2px 5px rgba(168, 85, 247, 0.25),
+                0 10px 22px -6px rgba(15, 76, 214, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            transition: opacity 0.25s ease;
+            will-change: transform, border-radius;
+        }
+
+        /* Tetesan-tetesan air kecil yang mengekor di belakang kursor (Liquid Trail) */
+        .liquid-trail-drop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 34;
+            opacity: 0;
+            border-radius: 52% 48% 46% 54% / 55% 45% 55% 45%;
+            background: radial-gradient(
+                circle at 32% 28%,
+                rgba(255, 255, 255, 0.88) 0%,
+                rgba(235, 245, 255, 0.25) 45%,
+                rgba(30, 107, 255, 0.14) 80%,
+                rgba(255, 190, 60, 0.18) 100%
+            );
+            backdrop-filter: url(#liquid-glass-refract) blur(0.8px) saturate(1.4);
+            -webkit-backdrop-filter: blur(1px) saturate(1.4);
+            box-shadow:
+                inset 1.5px 1.5px 4px rgba(255, 255, 255, 0.95),
+                inset -2px -2px 5px rgba(30, 107, 255, 0.35),
+                0 6px 14px -4px rgba(15, 76, 214, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            transition: opacity 0.25s ease;
+            will-change: transform, border-radius;
+        }
+
+        .liquid-trail-drop-1 {
+            width: 28px;
+            height: 28px;
+        }
+
+        .liquid-trail-drop-2 {
+            width: 16px;
+            height: 16px;
+        }
+
+        .liquid-trail-drop-3 {
+            width: 9px;
+            height: 9px;
+        }
+
+        /* Bilah Lensa Kaca Liquify Atas & Bawah (Membias saat elemen tertutup/melewati tepi saat scroll) */
+        .scroll-liquify-edge {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 62px;
+            pointer-events: none;
+            z-index: 30;
+            opacity: 0;
+            backdrop-filter: url(#scroll-liquify-wave) blur(9px) saturate(185%) contrast(1.06);
+            -webkit-backdrop-filter: blur(10px) saturate(185%);
+            transition: opacity 0.32s ease, transform 0.22s ease-out;
+        }
+
+        .scroll-liquify-top {
+            top: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(246, 247, 250, 0.72) 0%,
+                rgba(235, 244, 255, 0.26) 55%,
+                transparent 100%
+            );
+            border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: inset 0 -2px 8px rgba(30, 107, 255, 0.08);
+            -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
+        }
+
+        .scroll-liquify-bottom {
+            bottom: 0;
+            background: linear-gradient(
+                to top,
+                rgba(246, 247, 250, 0.78) 0%,
+                rgba(225, 238, 255, 0.30) 55%,
+                transparent 100%
+            );
+            border-top: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: inset 0 2px 10px rgba(30, 107, 255, 0.10);
+            -webkit-mask-image: linear-gradient(to top, black 45%, transparent 100%);
+            mask-image: linear-gradient(to top, black 45%, transparent 100%);
+        }
+
+        /* Distorsi Liquify Dinamis pada Kartu yang Tertutup / Melewati Tepi Layar saat Scroll */
+        .liquify-occluded {
+            transform: scale(0.955, 0.91) skewX(var(--liquify-skew, 0deg));
+            filter: blur(1.2px) saturate(1.25);
+            opacity: 0.76;
+            border-color: rgba(130, 185, 255, 0.85);
+            box-shadow:
+                0 12px 26px -6px rgba(30, 107, 255, 0.16),
+                inset 0 2px 6px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 8px rgba(255, 170, 50, 0.16);
+        }
     </style>
 </head>
 <body class="bg-subtle-grid min-h-screen relative flex flex-col items-center justify-between py-8 px-4 sm:px-6">
 
-    <!-- Elemen Dekoratif Latar Belakang (Cahaya Biru Lembut & Lingkaran Konsentris) -->
+    <!-- Filter SVG Optik untuk Refraksi & Dispersi Kromatik Liquid Glass (Seperti Referensi) -->
+    <svg class="fixed w-0 h-0 pointer-events-none" aria-hidden="true">
+        <defs>
+            <filter id="liquid-glass-refract" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="2" seed="7" result="noise">
+                    <animate attributeName="baseFrequency" dur="9s" values="0.016 0.022;0.024 0.015;0.016 0.022" repeatCount="indefinite"/>
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="22" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+                <!-- Pemisahan kanal warna halus (Chromatic Aberration / Pelangi Tepi Kaca) -->
+                <feOffset in="displaced" dx="-2.2" dy="-1" result="redShift"/>
+                <feOffset in="displaced" dx="2.2" dy="1" result="blueShift"/>
+                <feColorMatrix in="redShift" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rChan"/>
+                <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gChan"/>
+                <feColorMatrix in="blueShift" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bChan"/>
+                <feBlend in="rChan" in2="gChan" mode="screen" result="rg"/>
+                <feBlend in="rg" in2="bChan" mode="screen"/>
+            </filter>
+
+            <filter id="scroll-liquify-wave" x="-10%" y="-20%" width="120%" height="140%">
+                <feTurbulence id="scrollTurbulence" type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="3" result="wave"/>
+                <feDisplacementMap id="scrollDisplacement" in="SourceGraphic" in2="wave" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Lensa Tetesan Liquid Glass yang Mengikuti Kursor / Sentuhan -->
+    <div id="liquidCursorDroplet" class="liquid-cursor-droplet" aria-hidden="true"></div>
+    <div id="liquidTrailDrop1" class="liquid-trail-drop liquid-trail-drop-1" aria-hidden="true"></div>
+    <div id="liquidTrailDrop2" class="liquid-trail-drop liquid-trail-drop-2" aria-hidden="true"></div>
+    <div id="liquidTrailDrop3" class="liquid-trail-drop liquid-trail-drop-3" aria-hidden="true"></div>
+
+    <!-- Bilah Liquify Atas & Bawah saat Scroll (Membias elemen yang tertutup di tepi viewport) -->
+    <div id="scrollLiquifyTop" class="scroll-liquify-edge scroll-liquify-top" aria-hidden="true"></div>
+    <div id="scrollLiquifyBottom" class="scroll-liquify-edge scroll-liquify-bottom" aria-hidden="true"></div>
+
+    <!-- Elemen Dekoratif Latar Belakang -->
     <div class="fixed inset-0 pointer-events-none ambient-orb-top z-0"></div>
     <div class="fixed bottom-0 left-0 right-0 h-80 pointer-events-none ambient-rings-bottom z-0"></div>
     
-    <!-- Lingkaran Kaca Dekoratif di Bawah (Terinspirasi dari lengkungan biru Connectly) -->
     <div class="fixed -bottom-48 left-1/2 -translate-x-1/2 w-[620px] h-[620px] rounded-full border border-blue-400/20 bg-gradient-to-t from-blue-500/15 to-transparent pointer-events-none z-0"></div>
     <div class="fixed -bottom-64 left-1/2 -translate-x-1/2 w-[460px] h-[460px] rounded-full border border-blue-400/25 bg-gradient-to-t from-blue-600/20 to-transparent pointer-events-none z-0"></div>
 
-    <!-- Bar Kontrol Admin (TERSEMBUNYI otomatis dari pengunjung biasa, hanya muncul jika mode admin aktif) -->
+    <!-- Bar Kontrol Admin (Tersembunyi otomatis dari pengunjung biasa) -->
     <div id="adminToolbar" class="hidden w-full max-w-md flex items-center justify-between mb-3 relative z-20">
-        <span class="px-3 py-1 rounded-full bg-blue-600/10 border border-blue-200 text-[11px] font-semibold text-brand-blue">
-            Mode Admin Aktif
-        </span>
+        <div class="flex items-center gap-1.5">
+            <span class="px-3 py-1 rounded-full bg-blue-600/10 border border-blue-200 text-[11px] font-semibold text-brand-blue">
+                Mode Admin
+            </span>
+            <span id="cloudStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700">
+                ● Cloud Siap
+            </span>
+        </div>
         <div class="flex items-center gap-2">
-            <button onclick="lockAdminMode()" 
+            <button type="button" onclick="lockAdminMode()" 
                 class="liquid-item px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 hover:text-red-500 cursor-pointer">
                 Kunci
             </button>
-            <button id="toggleEditorBtn" onclick="toggleEditor()" 
+            <button type="button" id="toggleEditorBtn" onclick="toggleEditor()" 
                 class="liquid-item px-3.5 py-1.5 rounded-full text-xs font-medium text-brand-dark hover:text-brand-blue flex items-center gap-1.5 cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-brand-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                 </svg>
                 <span>Edit Konten</span>
             </button>
+            <button type="button" onclick="quickSaveFromToolbar()" 
+                class="liquid-blue-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Simpan</span>
+            </button>
         </div>
     </div>
 
     <!-- ==========================================================================
-         KONTAINER UTAMA BIO LINK (MAKSIMAL LEBAR 448px AGAR FOKUS & CLEAN)
+         KONTAINER UTAMA BIO LINK
          ========================================================================== -->
     <main class="w-full max-w-md relative z-10 space-y-6 my-auto">
 
         <!-- 1. BAGIAN PROFIL SINGKAT -->
         <section class="liquid-glass rounded-[32px] p-6 sm:p-7 text-center relative overflow-hidden">
-            <!-- Kilau cahaya kaca di sudut kiri atas -->
             <div class="absolute -top-12 -left-12 w-32 h-32 bg-white/70 rounded-full blur-xl pointer-events-none"></div>
 
-            <!-- Pill Status Kecil (Terinspirasi badge "New | Next-Gen" & "@uiux.hamza") -->
+            <!-- Pill Status Kecil -->
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-blue-100 shadow-sm mb-5">
                 <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
                 <span id="profileBadge" class="text-[11px] font-semibold tracking-wide text-brand-blue uppercase">Digital Design & Assets</span>
             </div>
 
-            <!-- Avatar Kaca dengan Ikon Visual (Ketuk 5x untuk memunculkan login Admin) -->
+            <!-- Avatar Kaca (Ketuk 5x untuk memunculkan login Admin) -->
             <div onclick="handleSecretAdminTap()" class="relative w-20 h-20 mx-auto mb-4 cursor-pointer select-none" title="@visualprojectstd">
                 <div id="profileLogoContainer" class="w-full h-full rounded-[24px] liquid-blue-pill flex items-center justify-center text-white shadow-lg overflow-hidden">
-                    <!-- Logo Monogram Minimalis -->
                     <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8 11L18 26L28 11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="18" cy="11" r="2.5" fill="white" fill-opacity="0.85"/>
                     </svg>
                 </div>
-                <!-- Floating Glass Tag (Mirip tag miring di referensi gambar) -->
                 <div class="animate-float absolute -bottom-2 -right-5 px-2.5 py-0.5 rounded-full bg-white/95 border border-blue-100 shadow-md text-[10px] font-bold text-brand-blue">
                     ✦ Studio
                 </div>
@@ -219,10 +446,18 @@
                 Membantu kreator & brand tampil lebih rapi lewat template desain, aset visual, dan produk digital siap pakai.
             </p>
 
-            <!-- Kolom Profil: Foto 1:1 + Deskripsi Singkat (diatur dari Editor) -->
-            <div id="profileCard" class="hidden mt-5 p-3 rounded-[24px] bg-white/70 border border-white shadow-sm items-center gap-4 text-left">
-                <div id="profileCardPhoto" class="w-28 sm:w-32 aspect-square shrink-0 rounded-[18px] overflow-hidden bg-blue-50 border border-blue-100"></div>
-                <p id="profileCardDesc" class="flex-1 min-w-0 text-sm text-brand-dark/80 leading-relaxed whitespace-pre-line"></p>
+            <!-- Kolom Profil: Foto 1:1 + Preview Deskripsi Singkat -->
+            <div id="profileCard" class="hidden mt-5 p-3.5 rounded-[24px] bg-white/40 backdrop-blur-md border border-white/80 shadow-sm items-center gap-4 text-left">
+                <div id="profileCardPhoto" class="w-24 sm:w-28 aspect-square shrink-0 rounded-[18px] overflow-hidden bg-blue-50/70 border border-white/80 hidden"></div>
+                <div id="profileCardTextWrapper" class="flex-1 min-w-0 hidden">
+                    <p id="profileCardDesc" class="text-sm text-brand-dark/80 leading-relaxed line-clamp-3"></p>
+                    <button type="button" id="readMoreProfileBtn" onclick="openProfileFullPage()" class="hidden mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-blue hover:underline cursor-pointer">
+                        <span>Baca lengkap</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -237,7 +472,6 @@
                 </span>
             </div>
 
-            <!-- Daftar Kartu Produk Digital (Di-render otomatis dari konfigurasi) -->
             <div id="productList" class="space-y-3"></div>
         </section>
 
@@ -249,8 +483,57 @@
                 </h2>
             </div>
 
-            <!-- Daftar Tombol Kontak (Di-render otomatis dari konfigurasi) -->
             <div id="contactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- 4. BAGIAN ULASAN & TESTIMONI (5 BINTANG + FILTER KATA NEGATIF OTOMATIS) -->
+        <section class="space-y-3 pt-1">
+            <div class="flex items-center justify-between px-2">
+                <h2 class="font-display font-bold text-xs uppercase tracking-wider text-brand-muted">
+                    Ulasan & Testimoni
+                </h2>
+                <span id="reviewSummaryBadge" class="text-[11px] font-semibold text-brand-blue bg-blue-50/90 border border-blue-100 px-2.5 py-0.5 rounded-full">
+                    ★ 5.0
+                </span>
+            </div>
+
+            <!-- Form Tulis Ulasan Singkat -->
+            <form onsubmit="submitVisitorReview(event)" class="liquid-glass rounded-[26px] p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-display font-bold text-brand-dark">Beri Ulasan Singkat</span>
+                    <div id="starRatingSelector" class="flex items-center gap-1" role="radiogroup" aria-label="Rating Bintang">
+                        <button type="button" onclick="setReviewRating(1)" data-star="1" class="star-btn text-amber-400 hover:scale-110 transition-transform cursor-pointer p-0.5" title="1 Bintang">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                        <button type="button" onclick="setReviewRating(2)" data-star="2" class="star-btn text-amber-400 hover:scale-110 transition-transform cursor-pointer p-0.5" title="2 Bintang">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                        <button type="button" onclick="setReviewRating(3)" data-star="3" class="star-btn text-amber-400 hover:scale-110 transition-transform cursor-pointer p-0.5" title="3 Bintang">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                        <button type="button" onclick="setReviewRating(4)" data-star="4" class="star-btn text-amber-400 hover:scale-110 transition-transform cursor-pointer p-0.5" title="4 Bintang">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                        <button type="button" onclick="setReviewRating(5)" data-star="5" class="star-btn text-amber-400 hover:scale-110 transition-transform cursor-pointer p-0.5" title="5 Bintang">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="reviewAuthorInput" type="text" maxlength="32" placeholder="Nama Anda (opsional)" class="px-3.5 py-2 rounded-xl bg-white/75 border border-white text-xs text-brand-dark placeholder:text-slate-400 focus:outline-none focus:border-brand-blue">
+                    <input id="reviewTextInput" type="text" maxlength="160" required placeholder="Tulis pengalaman positif Anda..." class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white/75 border border-white text-xs text-brand-dark placeholder:text-slate-400 focus:outline-none focus:border-brand-blue">
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="liquid-blue-pill px-4 py-2 rounded-full text-xs font-display font-bold text-white cursor-pointer">
+                        Kirim Ulasan
+                    </button>
+                </div>
+            </form>
+
+            <!-- Daftar Ulasan Terverifikasi -->
+            <div id="reviewList" class="space-y-2.5"></div>
         </section>
 
     </main>
@@ -263,7 +546,44 @@
     </footer>
 
     <!-- ==========================================================================
-         MODAL LOGIN PIN ADMIN (HANYA MUNCUL JIKA AKSES RAHASIA DIPICU)
+         HALAMAN / TAMPILAN BARU: PROFIL LENGKAP ("BACA LENGKAP")
+         ========================================================================== -->
+    <div id="profileFullPage" class="fixed inset-0 z-40 hidden bg-[#F6F7FA]/95 bg-subtle-grid backdrop-blur-2xl overflow-y-auto py-8 px-4 sm:px-6">
+        <div class="w-full max-w-md mx-auto space-y-5 my-auto">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="closeProfileFullPage()" class="liquid-item px-4 py-2 rounded-full text-xs font-semibold text-brand-dark hover:text-brand-blue inline-flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Profil</span>
+                </button>
+                <span id="fullPageHandleBadge" class="text-xs font-bold text-brand-blue">@visualprojectstd</span>
+            </div>
+
+            <article class="liquid-glass rounded-[32px] p-6 sm:p-7 space-y-5">
+                <div class="flex items-center gap-3.5">
+                    <div id="fullPageLogo" class="w-12 h-12 rounded-[16px] liquid-blue-pill shrink-0 flex items-center justify-center text-white overflow-hidden"></div>
+                    <div class="min-w-0">
+                        <span id="fullPageBadge" class="text-[10px] font-bold uppercase tracking-wider text-brand-blue">Digital Design & Assets</span>
+                        <h2 id="fullPageHandle" class="font-display font-extrabold text-lg text-brand-dark truncate">@visualprojectstd</h2>
+                    </div>
+                </div>
+
+                <div id="fullPagePhotoWrapper" class="hidden w-full aspect-square max-w-[240px] mx-auto rounded-[24px] overflow-hidden border border-white shadow-md bg-blue-50/70">
+                    <img id="fullPagePhoto" src="" alt="Foto Profil Lengkap" class="w-full h-full object-cover">
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white/60 border border-white/90 space-y-2">
+                    <h3 class="font-display font-bold text-xs uppercase tracking-wider text-brand-muted">Tentang Kami</h3>
+                    <p id="fullPageBioSummary" class="text-sm font-medium text-brand-dark leading-relaxed"></p>
+                    <p id="fullPageDescription" class="text-sm text-brand-dark/80 leading-relaxed whitespace-pre-line pt-1"></p>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL LOGIN PIN ADMIN
          ========================================================================== -->
     <div id="adminLoginModal" onclick="if(event.target === this) closeAdminLogin()" 
          class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4">
@@ -293,21 +613,18 @@
     </div>
 
     <!-- ==========================================================================
-         MODAL DETAIL PRODUK DIGITAL (GALERI GAMBAR & DESKRIPSI PANJANG)
+         MODAL DETAIL PRODUK DIGITAL
          ========================================================================== -->
     <div id="productDetailModal" onclick="if(event.target === this) closeProductDetail()" 
          class="fixed inset-0 z-40 hidden bg-slate-900/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
         <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-t-[32px] sm:rounded-[32px] shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden relative">
             
-            <!-- Tombol Tutup Mengambang -->
             <button onclick="closeProductDetail()" 
                 class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-200/80 shadow-md flex items-center justify-center text-slate-600 hover:text-brand-dark cursor-pointer transition-transform active:scale-95">
                 ✕
             </button>
 
-            <!-- Area Konten Scrollable -->
             <div class="overflow-y-auto p-6 space-y-5">
-                <!-- Header Produk di Modal -->
                 <div class="flex items-start gap-3.5 pr-8">
                     <div id="detailModalIcon" class="w-12 h-12 rounded-[16px] shrink-0 flex items-center justify-center text-white liquid-blue-pill overflow-hidden">
                     </div>
@@ -320,27 +637,22 @@
                     </div>
                 </div>
 
-                <!-- Galeri Gambar Detail (Horizontal Scroll / Carousel) -->
                 <div id="detailGalleryWrapper" class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">Preview Detail</span>
                         <span id="detailImageCounter" class="text-[11px] text-brand-blue font-medium"></span>
                     </div>
-                    <div id="detailModalGallery" class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
-                        <!-- Gambar detail dirender di sini -->
-                    </div>
+                    <div id="detailModalGallery" class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar"></div>
                 </div>
 
-                <!-- Deskripsi Panjang Produk -->
                 <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/60 space-y-1.5">
                     <h4 class="font-display font-bold text-xs uppercase tracking-wider text-brand-dark">Tentang Produk Ini</h4>
                     <p id="detailModalLongDesc" class="text-sm text-brand-muted leading-relaxed whitespace-pre-line"></p>
                 </div>
             </div>
 
-            <!-- Footer CTA Beli / Akses Produk -->
             <div class="p-5 bg-white/90 border-t border-slate-100">
-                <a id="detailModalCta" href="#" target="_blank" rel="noopener noreferrer"
+                <a id="detailModalCta" href="https://lynk.id" target="_blank" rel="noopener noreferrer"
                    class="liquid-blue-pill w-full py-3.5 px-6 rounded-full text-sm font-display font-bold text-white flex items-center justify-center gap-2">
                     <span>Dapatkan Produk Sekarang</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -352,29 +664,38 @@
     </div>
 
     <!-- ==========================================================================
-         MODAL PANEL EDIT PRAKTIS (UNTUK MENGEDIT PROFIL, PRODUK, ICON, GAMBAR & KONTAK)
+         MODAL PANEL EDIT PRAKTIS (KHUSUS ADMIN)
          ========================================================================== -->
     <div id="editorModal" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white/95 backdrop-blur-xl border border-white rounded-[28px] shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
             
-            <!-- Header Modal -->
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="font-display font-bold text-base text-brand-dark">Edit Halaman Bio</h3>
-                    <p class="text-xs text-brand-muted">Atur profil, ikon produk, gambar detail, deskripsi panjang & kontak.</p>
+                    <h3 class="font-display font-bold text-base text-brand-dark">Edit Halaman Bio (Khusus Admin)</h3>
+                    <p class="text-xs text-brand-muted">Tersinkron otomatis dengan Supabase Cloud Anda.</p>
                 </div>
-                <button onclick="toggleEditor()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+                <button type="button" onclick="attemptCloseEditor()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer" title="Tutup Editor">
                     ✕
                 </button>
             </div>
 
-            <!-- Isi Form Editor -->
-            <div class="p-6 overflow-y-auto space-y-6 text-sm">
-                <!-- Edit Profil -->
+            <div id="unsavedConfirmBanner" class="hidden px-6 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <span class="text-xs font-medium text-amber-900">Ada perubahan yang belum disimpan. Simpan sekarang?</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="discardAndCloseEditor()" class="px-3 py-1 rounded-full text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 cursor-pointer">
+                        Tutup Tanpa Simpan
+                    </button>
+                    <button type="button" onclick="saveChanges()" class="liquid-blue-pill px-3.5 py-1 rounded-full text-[11px] font-semibold text-white cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+
+            <div id="editorFormBody" oninput="markEditorDirty()" onchange="markEditorDirty()" class="p-6 overflow-y-auto flex-1 space-y-6 text-sm">
+                <!-- 1. Edit Profil -->
                 <div class="space-y-3">
                     <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">1. Profil Singkat</label>
                     
-                    <!-- Kolom Ganti Logo / Foto Profil -->
                     <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3.5">
                         <div id="editLogoPreview" class="w-14 h-14 rounded-[18px] liquid-blue-pill shrink-0 flex items-center justify-center text-white overflow-hidden shadow-sm">
                         </div>
@@ -392,7 +713,6 @@
                         </div>
                     </div>
 
-                    <!-- Kolom Profil: Foto 1:1 (kiri) + Deskripsi Singkat (kanan) -->
                     <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80">
                         <span class="block text-xs text-slate-500 mb-2">Kolom Profil (Foto 1:1 & Deskripsi)</span>
                         <div class="flex items-stretch gap-3.5">
@@ -430,52 +750,145 @@
                     </div>
                 </div>
 
-                <!-- Edit Produk Digital -->
+                <!-- 2. Edit Produk Digital -->
                 <div class="space-y-3 pt-3 border-t border-slate-100">
                     <div class="flex items-center justify-between">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">2. Produk Digital (Ikon, Galeri & Deskripsi)</label>
-                        <button type="button" onclick="addProductField()" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Produk</button>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">2. Produk Digital (Ikon, Link Lynk.id & Deskripsi)</label>
+                        <button type="button" onclick="addProductField(); markEditorDirty();" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Produk</button>
                     </div>
                     <div id="editProductsContainer" class="space-y-4"></div>
                 </div>
 
-                <!-- Edit Kontak -->
+                <!-- 3. Edit Kontak -->
                 <div class="space-y-3 pt-3 border-t border-slate-100">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold uppercase tracking-wider text-brand-blue">3. Kontak</label>
-                        <button type="button" onclick="addContactField()" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Kontak</button>
+                        <button type="button" onclick="addContactField(); markEditorDirty();" class="px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-blue hover:bg-blue-100 cursor-pointer">+ Tambah Kontak</button>
                     </div>
                     <div id="editContactsContainer" class="space-y-2.5"></div>
                 </div>
+
+                <!-- 4. Koneksi Supabase Cloud -->
+                <div class="space-y-2.5 pt-3 border-t border-slate-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700">4. Koneksi Supabase Cloud</label>
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+                        <input id="editSupabaseUrl" type="text" placeholder="Supabase Project URL" class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 text-xs bg-white focus:outline-none focus:border-brand-blue">
+                        <input id="editSupabaseKey" type="text" placeholder="Supabase Publishable / Anon Key" class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 text-xs bg-white focus:outline-none focus:border-brand-blue">
+                    </div>
+                </div>
             </div>
 
-            <!-- Footer Modal -->
-            <div class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3">
-                <button onclick="resetDefaultData()" class="text-xs font-medium text-slate-500 hover:text-red-500 cursor-pointer">
+            <!-- Footer Modal Sticky -->
+            <div class="px-6 py-4 bg-white border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap shrink-0 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]">
+                <button type="button" onclick="resetDefaultData()" class="text-xs font-medium text-slate-500 hover:text-red-500 cursor-pointer">
                     Reset Default
                 </button>
-                <div class="flex gap-2">
-                    <button onclick="toggleEditor()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="discardAndCloseEditor()" class="px-3.5 py-2 rounded-full text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
                         Batal
                     </button>
-                    <button onclick="saveChanges()" class="liquid-blue-pill px-5 py-2 rounded-full text-xs font-semibold text-white cursor-pointer">
-                        Simpan Perubahan
+                    <button type="button" onclick="exportPermanentHtml()" class="px-3.5 py-2 rounded-full text-xs font-semibold text-brand-blue bg-blue-50 border border-blue-200 hover:bg-blue-100 cursor-pointer" title="Unduh file HTML dengan data terbaru tertanam permanen">
+                        Export HTML
+                    </button>
+                    <button type="button" onclick="saveChanges()" class="liquid-blue-pill px-5 py-2 rounded-full text-xs font-display font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Simpan Perubahan</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Notifikasi Toast Sederhana (Pengganti alert) -->
+    <!-- Notifikasi Toast Sederhana -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-brand-dark text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
         Perubahan disimpan!
     </div>
 
     <!-- ==========================================================================
-         SCRIPT KONFIGURASI DATA & LOGIKA INTERAKSI
-         (Cukup edit bagian DEFAULT_DATA di bawah ini jika ingin mengubah permanen di kode)
+         SCRIPT KONFIGURASI DATA, SUPABASE & LOGIKA INTERAKSI
          ========================================================================== -->
     <script>
+        // ==========================================================================
+        // KONFIGURASI SUPABASE CLOUD (TERHUBUNG PERMANEN)
+        // ==========================================================================
+        const DEFAULT_SUPABASE_URL = "https://betdcenyuuqfqnmswmvz.supabase.co";
+        const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_5vrXEOQohXv1B4bPIqp3gA_2VlY5_xe";
+        const SUPABASE_TABLE = "site_settings";
+        const SUPABASE_ROW_ID = "visualprojectstd_main";
+
+        let supabaseClient = null;
+
+        function normalizeSupabaseUrl(rawUrl) {
+            return (rawUrl || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+        }
+
+        function getSupabaseCredentials() {
+            const storedUrl = normalizeSupabaseUrl(localStorage.getItem('vp_supabase_url'));
+            const storedKey = (localStorage.getItem('vp_supabase_key') || '').trim();
+            return {
+                url: storedUrl || normalizeSupabaseUrl(DEFAULT_SUPABASE_URL),
+                key: storedKey || (DEFAULT_SUPABASE_ANON_KEY || '').trim()
+            };
+        }
+
+        function initSupabase() {
+            const { url, key } = getSupabaseCredentials();
+            const badge = document.getElementById('cloudStatusBadge');
+            if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(url, key);
+                if (badge) {
+                    badge.textContent = '● Cloud Terhubung';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700';
+                }
+            } else {
+                supabaseClient = null;
+                if (badge) {
+                    badge.textContent = '● Mode Lokal';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-700';
+                }
+            }
+        }
+
+        async function loadFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .select('data')
+                    .eq('id', SUPABASE_ROW_ID)
+                    .maybeSingle();
+
+                if (!error && data && data.data) {
+                    siteData = data.data;
+                    try {
+                        localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
+                    } catch (_) {}
+                    renderPage();
+                }
+            } catch (err) {
+                console.warn('Supabase load skipped:', err);
+            }
+        }
+
+        async function pushToSupabase(payload) {
+            if (!supabaseClient) return false;
+            const { error } = await supabaseClient
+                .from(SUPABASE_TABLE)
+                .upsert(
+                    {
+                        id: SUPABASE_ROW_ID,
+                        data: payload,
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: 'id' }
+                );
+            if (error) throw error;
+            return true;
+        }
+
+        /* START_DEFAULT_DATA */
         const DEFAULT_DATA = {
             profile: {
                 logoUrl: "",
@@ -489,6 +902,7 @@
                 {
                     title: "Liquid Glass UI & Social Kit",
                     subtitle: "50+ Template Figma & Canva siap edit",
+                    price: "Rp 79.000",
                     tag: "Terlaris",
                     url: "https://lynk.id",
                     icon: "layers",
@@ -502,8 +916,9 @@
                 {
                     title: "Minimalist Carousel Pack 2026",
                     subtitle: "Template konten edukasi & personal branding",
+                    price: "Rp 59.000",
                     tag: "Baru",
-                    url: "https://gumroad.com",
+                    url: "https://lynk.id",
                     icon: "sparkles",
                     customIconUrl: "",
                     longDescription: "Tingkatkan retensi audiens dan simpanan (save) postingan Anda dengan struktur layout microblog yang bersih, kontras tinggi, dan mudah dibaca.\n\nCocok untuk kreator edukasi, UI/UX designer, agensi digital, maupun personal brand.",
@@ -515,8 +930,9 @@
                 {
                     title: "Notion Creator Workspace",
                     subtitle: "Sistem manajemen proyek & kalender konten",
+                    price: "Rp 49.000",
                     tag: "Template",
-                    url: "https://notion.so",
+                    url: "https://lynk.id",
                     icon: "grid",
                     customIconUrl: "",
                     longDescription: "Satu ruang kerja terpadu di Notion untuk merencanakan ide konten harian, melacak progres proyek klien, hingga mencatat pemasukan produk digital secara otomatis.",
@@ -556,13 +972,121 @@
                     url: "https://tiktok.com/@visualprojectstd",
                     type: "tiktok"
                 }
+            ],
+            reviews: [
+                {
+                    author: "Raka Pratama",
+                    rating: 5,
+                    text: "Desainnya rapi banget dan langsung siap pakai untuk feed brand saya. Sangat membantu!",
+                    date: "Terverifikasi"
+                },
+                {
+                    author: "Nadia Putri",
+                    rating: 5,
+                    text: "Aset visualnya bersih, modern, dan gampang diedit bahkan dari HP.",
+                    date: "Terverifikasi"
+                }
             ]
         };
+        /* END_DEFAULT_DATA */
 
-        // Memuat data dari localStorage jika pernah diedit lewat tombol Edit, atau gunakan DEFAULT_DATA
         let siteData = JSON.parse(localStorage.getItem('visualprojectstd_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
 
-        // Kumpulan Ikon SVG Bersih (Bisa dipilih di kolom Ikon Produk)
+        async function saveChanges(keepOpen = false) {
+            if (!isAdminAuthenticated) return false;
+
+            const sbUrlInput = document.getElementById('editSupabaseUrl');
+            const sbKeyInput = document.getElementById('editSupabaseKey');
+            if (sbUrlInput && sbKeyInput) {
+                localStorage.setItem('vp_supabase_url', normalizeSupabaseUrl(sbUrlInput.value));
+                localStorage.setItem('vp_supabase_key', sbKeyInput.value.trim());
+                initSupabase();
+            }
+
+            const updatedData = {
+                profile: {
+                    logoUrl: document.getElementById('editLogoUrl').value.trim(),
+                    badge: document.getElementById('editBadge').value.trim(),
+                    handle: document.getElementById('editHandle').value.trim(),
+                    bio: document.getElementById('editBio').value.trim(),
+                    photoUrl: document.getElementById('editProfilePhotoUrl').value.trim(),
+                    profileDesc: document.getElementById('editProfileDesc').value.trim()
+                },
+                products: Array.from(document.querySelectorAll('.product-field-group')).map((group) => ({
+                    title: group.querySelector('.prod-title').value.trim() || 'Produk Digital',
+                    price: group.querySelector('.prod-price').value.trim(),
+                    tag: group.querySelector('.prod-tag').value.trim(),
+                    icon: group.querySelector('.prod-icon').value,
+                    customIconUrl: group.querySelector('.prod-custom-icon').value.trim(),
+                    subtitle: group.querySelector('.prod-sub').value.trim(),
+                    url: group.querySelector('.prod-url').value.trim() || 'https://lynk.id',
+                    detailImages: Array.isArray(group._imagesList) ? [...group._imagesList] : [],
+                    longDescription: group.querySelector('.prod-long-desc').value.trim()
+                })),
+                contacts: Array.from(document.querySelectorAll('.contact-field-group')).map(group => {
+                    const label = group.querySelector('.cont-label').value.trim() || 'Kontak';
+                    const lower = label.toLowerCase();
+                    let type = 'social';
+                    if (lower.includes('wa') || lower.includes('whats')) type = 'whatsapp';
+                    else if (lower.includes('ig') || lower.includes('insta')) type = 'instagram';
+                    else if (lower.includes('mail')) type = 'email';
+                    else if (lower.includes('tiktok')) type = 'tiktok';
+
+                    return {
+                        label: label,
+                        value: group.querySelector('.cont-val').value.trim(),
+                        url: group.querySelector('.cont-url').value.trim() || '#',
+                        type: type
+                    };
+                }),
+                reviews: Array.isArray(siteData.reviews) ? [...siteData.reviews] : []
+            };
+
+            try {
+                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(updatedData));
+                siteData = updatedData;
+                hasUnsavedEditorChanges = false;
+                document.getElementById('unsavedConfirmBanner').classList.add('hidden');
+                renderPage();
+
+                if (supabaseClient) {
+                    showToast('Menyimpan ke Supabase Cloud...');
+                    await pushToSupabase(updatedData);
+                    showToast('Tersimpan permanen di Supabase Cloud!');
+                } else {
+                    showToast('Perubahan tersimpan di browser!');
+                }
+
+                if (!keepOpen) {
+                    discardAndCloseEditor();
+                }
+                return true;
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal sync cloud (cek tabel site_settings di Supabase).');
+                return false;
+            }
+        }
+
+        async function exportPermanentHtml() {
+            const saved = await saveChanges(true);
+            if (!saved) return;
+            const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const serializedData = `/* START_DEFAULT_DATA */\n        const DEFAULT_DATA = ${JSON.stringify(siteData, null, 12)};\n        /* END_DEFAULT_DATA */`;
+            const updatedHtml = rawHtml.replace(/\/\* START_DEFAULT_DATA \*\/[\s\S]*?\/\* END_DEFAULT_DATA \*\//, serializedData);
+
+            const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File index.html permanen berhasil diunduh!');
+        }
+
         const ICONS = {
             layers: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
             sparkles: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
@@ -578,7 +1102,6 @@
             social: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`
         };
 
-        // Helper untuk merender logo profil (gambar kustom atau monogram bawaan)
         const DEFAULT_LOGO_SVG = `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 11L18 26L28 11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="11" r="2.5" fill="white" fill-opacity="0.85"/></svg>`;
 
         function renderProfileLogoHTML(logoUrl) {
@@ -589,7 +1112,6 @@
             return DEFAULT_LOGO_SVG;
         }
 
-        // Helper untuk merender ikon produk (baik URL gambar kustom maupun ikon SVG bawaan)
         function renderProductIconHTML(item) {
             if (item.customIconUrl && item.customIconUrl.trim() !== '') {
                 return `<img src="${item.customIconUrl}" alt="${item.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-full h-full object-cover">
@@ -598,7 +1120,6 @@
             return ICONS[item.icon] || ICONS.layers;
         }
 
-        // Fungsi Render Utama ke Halaman
         function renderPage() {
             // 1. Render Profil
             document.getElementById('profileLogoContainer').innerHTML = renderProfileLogoHTML(siteData.profile.logoUrl);
@@ -606,11 +1127,14 @@
             document.getElementById('profileHandle').textContent = siteData.profile.handle;
             document.getElementById('profileBio').textContent = siteData.profile.bio;
 
-            // Kolom Profil (foto 1:1 + deskripsi singkat)
             const photoUrl = (siteData.profile.photoUrl || '').trim();
             const profileDesc = (siteData.profile.profileDesc || '').trim();
             const profileCard = document.getElementById('profileCard');
             const profileCardPhoto = document.getElementById('profileCardPhoto');
+            const profileCardTextWrapper = document.getElementById('profileCardTextWrapper');
+            const profileCardDescEl = document.getElementById('profileCardDesc');
+            const readMoreBtn = document.getElementById('readMoreProfileBtn');
+
             profileCardPhoto.innerHTML = '';
             if (photoUrl) {
                 const img = document.createElement('img');
@@ -623,18 +1147,22 @@
             } else {
                 profileCardPhoto.classList.add('hidden');
             }
-            document.getElementById('profileCardDesc').textContent = profileDesc;
-            document.getElementById('profileCardDesc').classList.toggle('hidden', !profileDesc);
+
+            profileCardDescEl.textContent = profileDesc;
+            profileCardTextWrapper.classList.toggle('hidden', !profileDesc);
+
+            const isLongDesc = profileDesc.length > 95 || profileDesc.split('\n').length > 2;
+            readMoreBtn.classList.toggle('hidden', !isLongDesc);
+
             profileCard.classList.toggle('hidden', !photoUrl && !profileDesc);
             profileCard.classList.toggle('flex', !!(photoUrl || profileDesc));
 
-            // 2. Render Produk Digital (Klik membuka Modal Detail Produk)
+            // 2. Render Produk Digital
             const productListEl = document.getElementById('productList');
             productListEl.innerHTML = siteData.products.map((item, idx) => `
                 <button type="button" onclick="openProductDetail(${idx})"
                    class="liquid-item group w-full text-left flex items-center justify-between p-4 rounded-[22px] cursor-pointer">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <!-- Ikon App Squircle Biru -->
                         <div class="w-11 h-11 rounded-[15px] shrink-0 overflow-hidden flex items-center justify-center ${idx === 0 ? 'liquid-blue-pill text-white' : 'bg-blue-500/10 text-brand-blue border border-blue-200/70'}">
                             ${renderProductIconHTML(item)}
                         </div>
@@ -646,12 +1174,11 @@
                                 ${item.tag ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100/80 text-brand-blue">${item.tag}</span>` : ''}
                             </div>
                             <p class="text-xs text-brand-muted truncate mt-0.5">
-                                ${item.subtitle}
+                                ${item.price ? `<span class="font-semibold text-brand-blue mr-1.5">${item.price}</span>• ` : ''}${item.subtitle}
                             </p>
                         </div>
                     </div>
-                    <!-- Panah Kanan Halus -->
-                    <div class="w-8 h-8 rounded-full bg-white/80 border border-slate-100 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0 ml-2">
+                    <div class="w-8 h-8 rounded-full bg-white/55 backdrop-blur-md border border-white/80 flex items-center justify-center text-brand-muted group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all shrink-0 ml-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                         </svg>
@@ -677,16 +1204,161 @@
                     </div>
                 </a>
             `).join('');
+
+            // 4. Render Ulasan & Rating Rata-Rata
+            renderReviews();
         }
 
         // ==========================================================================
-        // MODAL DETAIL PRODUK DIGITAL (GALERI GAMBAR & DESKRIPSI PANJANG)
+        // LOGIKA MENU ULASAN 5 BINTANG & FILTER MODERASI TERSEMBUNYI
+        // ==========================================================================
+        let selectedReviewRating = 5;
+
+        const NEGATIVE_PATTERNS = [
+            /\b(jelek|buruk|parah|sampah|busuk|ampas|zonk|kecewa|menyesal|rugi|mahal\s*banget|overprice)\b/i,
+            /\b(tipu|penipu|penipuan|scam|scammer|bohong|pembohong|palsu|fake|hoax|bodong|maling|curang)\b/i,
+            /\b(anjing|anjir|anjay|babi|bangsat|bajingan|kontol|memek|ngentot|pepek|tolol|goblok|goblog|bego|bodoh|idiot|brengsek|keparat|kampret|tai|taik|setan|iblis|sialan|asu)\b/i,
+            /\b(tidak\s*(bagus|puas|recom|rekomen|sesuai|berguna|bermanfaat|jelas|ramah|amanah)|kurang\s*(bagus|memuaskan|rapi|jelas)|gak\s*(bagus|guna|worth|jelas|amanah)|ga\s*(bagus|guna|worth|jelas|amanah)|jangan\s*beli)\b/i,
+            /\b(bad|worst|terrible|horrible|awful|trash|garbage|useless|waste|fraud|liar|disappointed|refund)\b/i
+        ];
+
+        function containsBlockedContent(text, rating) {
+            const normalized = (text || '')
+                .toLowerCase()
+                .replace(/[0@]/g, 'o')
+                .replace(/[1!|]/g, 'i')
+                .replace(/[3]/g, 'e')
+                .replace(/[4]/g, 'a')
+                .replace(/[5$]/g, 's')
+                .replace(/[7]/g, 't')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (!normalized || normalized.length < 3) return true;
+            if (rating <= 2) return true;
+            return NEGATIVE_PATTERNS.some((regex) => regex.test(normalized));
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function setReviewRating(stars) {
+            selectedReviewRating = Math.min(5, Math.max(1, Number(stars) || 5));
+            document.querySelectorAll('#starRatingSelector .star-btn').forEach((btn) => {
+                const val = Number(btn.getAttribute('data-star'));
+                if (val <= selectedReviewRating) {
+                    btn.classList.remove('text-slate-300');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+        }
+
+        function renderReviews() {
+            const listEl = document.getElementById('reviewList');
+            const badgeEl = document.getElementById('reviewSummaryBadge');
+            if (!listEl) return;
+
+            const reviews = Array.isArray(siteData.reviews) ? siteData.reviews : [];
+            if (badgeEl) {
+                if (reviews.length > 0) {
+                    const avg = (reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1);
+                    badgeEl.textContent = `★ ${avg} (${reviews.length})`;
+                } else {
+                    badgeEl.textContent = '★ 5.0';
+                }
+            }
+
+            listEl.innerHTML = reviews.map((rev, idx) => {
+                const count = Math.min(5, Math.max(1, Number(rev.rating) || 5));
+                const starsHtml = Array.from({ length: 5 }, (_, i) =>
+                    `<svg class="w-3.5 h-3.5 ${i < count ? 'text-amber-400' : 'text-slate-300'} fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`
+                ).join('');
+
+                return `
+                    <div class="liquid-item p-3.5 rounded-[20px] space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-display font-bold text-xs text-brand-dark truncate">${escapeHtmlText(rev.author || 'Pengunjung')}</span>
+                                <span class="text-[10px] font-medium text-brand-blue bg-blue-50/90 px-2 py-0.5 rounded-full">${escapeHtmlText(rev.date || 'Terverifikasi')}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <div class="flex items-center">${starsHtml}</div>
+                                ${isAdminAuthenticated ? `<button type="button" onclick="deleteReview(${idx})" class="ml-1.5 text-[10px] text-red-500 hover:underline cursor-pointer" title="Hapus ulasan">✕</button>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-brand-muted leading-relaxed">${escapeHtmlText(rev.text)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitVisitorReview(event) {
+            event.preventDefault();
+            const authorInput = document.getElementById('reviewAuthorInput');
+            const textInput = document.getElementById('reviewTextInput');
+            const rawAuthor = (authorInput.value || '').trim() || 'Pengunjung';
+            const rawText = (textInput.value || '').trim();
+
+            if (containsBlockedContent(rawAuthor, 5) || containsBlockedContent(rawText, selectedReviewRating)) {
+                showToast('Ulasan tidak dapat diproses. Silakan gunakan bahasa yang positif & sopan.');
+                return;
+            }
+
+            if (!Array.isArray(siteData.reviews)) {
+                siteData.reviews = [];
+            }
+
+            siteData.reviews.unshift({
+                author: rawAuthor,
+                rating: selectedReviewRating,
+                text: rawText,
+                date: 'Baru saja'
+            });
+
+            authorInput.value = '';
+            textInput.value = '';
+            setReviewRating(5);
+            renderReviews();
+
+            try {
+                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
+            } catch (_) {}
+
+            try {
+                await pushToSupabase(siteData);
+                showToast('Terima kasih! Ulasan Anda berhasil dikirim.');
+            } catch (_) {
+                showToast('Ulasan Anda telah ditampilkan!');
+            }
+        }
+
+        async function deleteReview(index) {
+            if (!isAdminAuthenticated || !Array.isArray(siteData.reviews)) return;
+            siteData.reviews.splice(index, 1);
+            renderReviews();
+            try {
+                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
+                await pushToSupabase(siteData);
+                showToast('Ulasan dihapus.');
+            } catch (_) {}
+        }
+
+        // ==========================================================================
+        // MODAL DETAIL PRODUK DIGITAL
         // ==========================================================================
         function openProductDetail(index) {
             const product = siteData.products[index];
             if (!product) return;
 
-            // Isi Ikon, Tag, Judul, Subjudul
             document.getElementById('detailModalIcon').innerHTML = renderProductIconHTML(product);
             const tagEl = document.getElementById('detailModalTag');
             if (product.tag) {
@@ -698,7 +1370,6 @@
             document.getElementById('detailModalTitle').textContent = product.title;
             document.getElementById('detailModalSubtitle').textContent = product.subtitle;
 
-            // Isi Galeri Gambar Detail
             const galleryWrapper = document.getElementById('detailGalleryWrapper');
             const galleryEl = document.getElementById('detailModalGallery');
             const counterEl = document.getElementById('detailImageCounter');
@@ -718,13 +1389,14 @@
                 galleryWrapper.classList.add('hidden');
             }
 
-            // Isi Deskripsi Panjang
             document.getElementById('detailModalLongDesc').textContent = product.longDescription || product.subtitle || 'Tidak ada deskripsi tambahan.';
 
-            // Isi Link CTA
-            document.getElementById('detailModalCta').href = product.url || '#';
+            const ctaLink = document.getElementById('detailModalCta');
+            ctaLink.href = (product.url && product.url.trim() !== '') ? product.url.trim() : 'https://lynk.id';
+            ctaLink.querySelector('span').textContent = product.price
+                ? `Dapatkan Produk Sekarang (${product.price})`
+                : 'Dapatkan Produk Sekarang';
 
-            // Tampilkan Modal
             document.getElementById('productDetailModal').classList.remove('hidden');
         }
 
@@ -733,17 +1405,110 @@
         }
 
         // ==========================================================================
-        // LOGIKA PANEL EDIT LANGSUNG (LIVE EDITOR)
+        // HALAMAN BARU PROFIL LENGKAP ("BACA LENGKAP")
         // ==========================================================================
+        function openProfileFullPage() {
+            const photoUrl = (siteData.profile.photoUrl || '').trim();
+            const profileDesc = (siteData.profile.profileDesc || '').trim();
+
+            document.getElementById('fullPageLogo').innerHTML = renderProfileLogoHTML(siteData.profile.logoUrl);
+            document.getElementById('fullPageBadge').textContent = siteData.profile.badge;
+            document.getElementById('fullPageHandle').textContent = siteData.profile.handle;
+            document.getElementById('fullPageHandleBadge').textContent = siteData.profile.handle;
+            document.getElementById('fullPageBioSummary').textContent = siteData.profile.bio;
+            document.getElementById('fullPageDescription').textContent = profileDesc;
+
+            const photoWrapper = document.getElementById('fullPagePhotoWrapper');
+            const photoEl = document.getElementById('fullPagePhoto');
+            if (photoUrl) {
+                photoEl.src = photoUrl;
+                photoWrapper.classList.remove('hidden');
+            } else {
+                photoWrapper.classList.add('hidden');
+            }
+
+            document.getElementById('profileFullPage').classList.remove('hidden');
+            if (window.location.hash !== '#tentang') {
+                history.pushState({ page: 'profile-full' }, '', '#tentang');
+            }
+        }
+
+        function closeProfileFullPage() {
+            document.getElementById('profileFullPage').classList.add('hidden');
+            if (window.location.hash === '#tentang') {
+                history.back();
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            const fullPage = document.getElementById('profileFullPage');
+            if (window.location.hash === '#tentang') {
+                openProfileFullPage();
+            } else if (!fullPage.classList.contains('hidden')) {
+                fullPage.classList.add('hidden');
+            }
+        });
+
+        // ==========================================================================
+        // LOGIKA PANEL EDIT LANGSUNG (KHUSUS ADMIN)
+        // ==========================================================================
+        let hasUnsavedEditorChanges = false;
+
+        function markEditorDirty() {
+            hasUnsavedEditorChanges = true;
+        }
+
         function toggleEditor() {
+            if (!isAdminAuthenticated) {
+                openAdminLogin();
+                return;
+            }
             const modal = document.getElementById('editorModal');
             const isHidden = modal.classList.contains('hidden');
             
             if (isHidden) {
+                hasUnsavedEditorChanges = false;
+                document.getElementById('unsavedConfirmBanner').classList.add('hidden');
                 populateEditorForm();
                 modal.classList.remove('hidden');
             } else {
-                modal.classList.add('hidden');
+                attemptCloseEditor();
+            }
+        }
+
+        function attemptCloseEditor() {
+            if (hasUnsavedEditorChanges) {
+                const banner = document.getElementById('unsavedConfirmBanner');
+                banner.classList.remove('hidden');
+                return;
+            }
+            discardAndCloseEditor();
+        }
+
+        function discardAndCloseEditor() {
+            hasUnsavedEditorChanges = false;
+            document.getElementById('unsavedConfirmBanner').classList.add('hidden');
+            document.getElementById('editorModal').classList.add('hidden');
+        }
+
+        async function quickSaveFromToolbar() {
+            if (!isAdminAuthenticated) return;
+            const modal = document.getElementById('editorModal');
+            if (!modal.classList.contains('hidden')) {
+                await saveChanges();
+                return;
+            }
+            try {
+                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
+                renderPage();
+                if (supabaseClient) {
+                    await pushToSupabase(siteData);
+                    showToast('Tersimpan ke Supabase Cloud!');
+                } else {
+                    showToast('Seluruh perubahan halaman tersimpan!');
+                }
+            } catch (err) {
+                showToast('Gagal menyimpan: cek koneksi Supabase.');
             }
         }
 
@@ -758,6 +1523,10 @@
             document.getElementById('editProfilePhotoUrl').value = currentPhoto;
             updateEditProfilePhotoPreview(currentPhoto);
             document.getElementById('editProfileDesc').value = siteData.profile.profileDesc || '';
+
+            const creds = getSupabaseCredentials();
+            document.getElementById('editSupabaseUrl').value = creds.url;
+            document.getElementById('editSupabaseKey').value = creds.key;
 
             const prodContainer = document.getElementById('editProductsContainer');
             prodContainer.innerHTML = '';
@@ -775,6 +1544,7 @@
         function resetProfileLogoField() {
             document.getElementById('editLogoUrl').value = '';
             updateEditLogoPreview('');
+            markEditorDirty();
         }
 
         function handleProfileLogoUpload(event) {
@@ -804,6 +1574,7 @@
                     const dataUrl = canvas.toDataURL('image/png');
                     document.getElementById('editLogoUrl').value = dataUrl;
                     updateEditLogoPreview(dataUrl);
+                    markEditorDirty();
                     showToast('Logo profil siap disimpan');
                 };
                 img.src = e.target.result;
@@ -812,7 +1583,6 @@
             event.target.value = '';
         }
 
-        // Kolom Profil: pratinjau, reset & upload foto (dipotong tengah menjadi 1:1)
         function updateEditProfilePhotoPreview(url) {
             const box = document.getElementById('editProfilePhotoPreview');
             box.innerHTML = '';
@@ -831,6 +1601,7 @@
         function resetProfilePhotoField() {
             document.getElementById('editProfilePhotoUrl').value = '';
             updateEditProfilePhotoPreview('');
+            markEditorDirty();
         }
 
         function handleProfilePhotoUpload(event) {
@@ -856,6 +1627,7 @@
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     document.getElementById('editProfilePhotoUrl').value = dataUrl;
                     updateEditProfilePhotoPreview(dataUrl);
+                    markEditorDirty();
                     showToast('Foto profil siap disimpan');
                 };
                 img.src = e.target.result;
@@ -864,7 +1636,7 @@
             event.target.value = '';
         }
 
-        function addProductField(data = { title: '', subtitle: '', tag: '', url: 'https://', icon: 'layers', customIconUrl: '', longDescription: '', detailImages: [] }) {
+        function addProductField(data = { title: '', subtitle: '', tag: '', price: '', url: 'https://lynk.id', icon: 'layers', customIconUrl: '', longDescription: '', detailImages: [] }) {
             const container = document.getElementById('editProductsContainer');
             const div = document.createElement('div');
             div.className = 'p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3 product-field-group';
@@ -883,16 +1655,15 @@
             div.innerHTML = `
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Item Produk Digital</span>
-                    <button type="button" onclick="this.closest('.product-field-group').remove()" class="text-xs text-red-500 hover:underline cursor-pointer">Hapus Produk</button>
+                    <button type="button" onclick="this.closest('.product-field-group').remove(); markEditorDirty();" class="text-xs text-red-500 hover:underline cursor-pointer">Hapus Produk</button>
                 </div>
 
-                <!-- Judul & Badge Tag -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <input type="text" placeholder="Judul Produk" value="${data.title}" class="prod-title sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                    <input type="text" placeholder="Harga (cth: Rp 79.000)" value="${data.price || ''}" class="prod-price px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
                     <input type="text" placeholder="Tag (cth: Terlaris)" value="${data.tag}" class="prod-tag px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
                 </div>
 
-                <!-- Kolom Khusus Mengubah Ikon Produk Digital -->
                 <div class="p-3 rounded-xl bg-white border border-blue-100/90 space-y-2">
                     <label class="block text-[11px] font-semibold text-brand-blue">Ikon Produk Digital</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -903,36 +1674,26 @@
                     </div>
                 </div>
 
-                <!-- Deskripsi Singkat & Link Tujuan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input type="text" placeholder="Deskripsi singkat di kartu" value="${data.subtitle}" class="prod-sub px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                    <input type="text" placeholder="URL Beli / Akses (https://...)" value="${data.url}" class="prod-url px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-blue-600">
+                    <input type="text" placeholder="Link Lynk.id Produk (https://lynk.id/...)" value="${data.url}" class="prod-url px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-blue-600 font-medium">
                 </div>
 
-                <!-- Galeri Foto Detail (Upload dari Galeri Perangkat + URL) -->
                 <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-2.5">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <label class="text-[11px] font-semibold text-slate-700">Foto Detail Produk (Galeri)</label>
                         <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-brand-blue text-[11px] font-semibold cursor-pointer transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
                             <span>+ Upload dari Galeri</span>
                             <input type="file" accept="image/*" multiple class="prod-gallery-file hidden">
                         </label>
                     </div>
-
-                    <!-- Preview Thumbnail Foto yang Terpasang -->
                     <div class="prod-gallery-preview flex gap-2 overflow-x-auto pb-1"></div>
-
-                    <!-- Input Tambah Link Gambar Manual (Opsional) -->
                     <div class="flex gap-1.5">
                         <input type="text" placeholder="Atau tempel URL gambar lalu klik Tambah..." class="prod-url-img-input flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50">
                         <button type="button" class="prod-add-url-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">Tambah</button>
                     </div>
                 </div>
 
-                <!-- Deskripsi Panjang Produk -->
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Panjang Produk (Muncul saat produk diklik)</label>
                     <textarea rows="3" placeholder="Tuliskan detail lengkap fitur, isi paket, atau manfaat produk..." class="prod-long-desc w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white leading-relaxed">${data.longDescription || ''}</textarea>
@@ -956,12 +1717,12 @@
                     btn.onclick = () => {
                         const removeIndex = parseInt(btn.getAttribute('data-idx'), 10);
                         div._imagesList.splice(removeIndex, 1);
+                        markEditorDirty();
                         refreshThumbnails();
                     };
                 });
             }
 
-            // Event Upload File Langsung dari Galeri Perangkat (Dengan Kompresi Ringan)
             const fileInput = div.querySelector('.prod-gallery-file');
             fileInput.addEventListener('change', (e) => {
                 const files = Array.from(e.target.files || []);
@@ -971,7 +1732,7 @@
                         const img = new Image();
                         img.onload = function() {
                             const canvas = document.createElement('canvas');
-                            const MAX_WIDTH = 900;
+                            const MAX_WIDTH = 720;
                             let width = img.width;
                             let height = img.height;
 
@@ -985,8 +1746,9 @@
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(img, 0, 0, width, height);
 
-                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
                             div._imagesList.push(compressedDataUrl);
+                            markEditorDirty();
                             refreshThumbnails();
                         };
                         img.src = ev.target.result;
@@ -996,13 +1758,13 @@
                 fileInput.value = '';
             });
 
-            // Event Tambah URL Gambar Manual
             const urlInput = div.querySelector('.prod-url-img-input');
             div.querySelector('.prod-add-url-btn').onclick = () => {
                 const val = urlInput.value.trim();
                 if (val) {
                     div._imagesList.push(val);
                     urlInput.value = '';
+                    markEditorDirty();
                     refreshThumbnails();
                 }
             };
@@ -1019,67 +1781,15 @@
                 <input type="text" placeholder="Platform" value="${data.label}" class="cont-label col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
                 <input type="text" placeholder="Teks" value="${data.value}" class="cont-val col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
                 <input type="text" placeholder="Link URL" value="${data.url}" class="cont-url col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-blue-600">
-                <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-center text-xs text-slate-400 hover:text-red-500 cursor-pointer">✕</button>
+                <button type="button" onclick="this.parentElement.remove(); markEditorDirty();" class="col-span-1 text-center text-xs text-slate-400 hover:text-red-500 cursor-pointer">✕</button>
             `;
             container.appendChild(div);
-        }
-
-        function saveChanges() {
-            if (!isAdminAuthenticated) return;
-
-            siteData.profile.logoUrl = document.getElementById('editLogoUrl').value.trim();
-            siteData.profile.badge = document.getElementById('editBadge').value.trim();
-            siteData.profile.handle = document.getElementById('editHandle').value.trim();
-            siteData.profile.bio = document.getElementById('editBio').value.trim();
-            siteData.profile.photoUrl = document.getElementById('editProfilePhotoUrl').value.trim();
-            siteData.profile.profileDesc = document.getElementById('editProfileDesc').value.trim();
-
-            const prodGroups = document.querySelectorAll('.product-field-group');
-            siteData.products = Array.from(prodGroups).map((group) => {
-                return {
-                    title: group.querySelector('.prod-title').value.trim() || 'Produk Digital',
-                    tag: group.querySelector('.prod-tag').value.trim(),
-                    icon: group.querySelector('.prod-icon').value,
-                    customIconUrl: group.querySelector('.prod-custom-icon').value.trim(),
-                    subtitle: group.querySelector('.prod-sub').value.trim(),
-                    url: group.querySelector('.prod-url').value.trim() || '#',
-                    detailImages: group._imagesList || [],
-                    longDescription: group.querySelector('.prod-long-desc').value.trim()
-                };
-            });
-
-            const contGroups = document.querySelectorAll('.contact-field-group');
-            siteData.contacts = Array.from(contGroups).map(group => {
-                const label = group.querySelector('.cont-label').value.trim() || 'Kontak';
-                const lower = label.toLowerCase();
-                let type = 'social';
-                if (lower.includes('wa') || lower.includes('whats')) type = 'whatsapp';
-                else if (lower.includes('ig') || lower.includes('insta')) type = 'instagram';
-                else if (lower.includes('mail')) type = 'email';
-                else if (lower.includes('tiktok')) type = 'tiktok';
-
-                return {
-                    label: label,
-                    value: group.querySelector('.cont-val').value.trim(),
-                    url: group.querySelector('.cont-url').value.trim() || '#',
-                    type: type
-                };
-            });
-
-            try {
-                localStorage.setItem('visualprojectstd_data_v2', JSON.stringify(siteData));
-                renderPage();
-                toggleEditor();
-                showToast('Tampilan & foto galeri disimpan!');
-            } catch (err) {
-                showToast('Ukuran foto terlalu besar, kurangi jumlah foto.');
-            }
         }
 
         // ==========================================================================
         // KEAMANAN & MODE ADMIN TERSEMBUNYI
         // ==========================================================================
-        const ADMIN_PIN = "2026"; // Ubah PIN Admin Anda di sini
+        const ADMIN_PIN = "2026";
         let isAdminAuthenticated = sessionStorage.getItem('vp_admin_auth') === 'true';
         let secretTapCount = 0;
         let secretTapTimer = null;
@@ -1091,9 +1801,9 @@
             } else {
                 toolbar.classList.add('hidden');
             }
+            renderReviews();
         }
 
-        // Pemicu rahasia: Ketuk logo/nama profil 5x dengan cepat untuk memunculkan login PIN
         function handleSecretAdminTap() {
             if (isAdminAuthenticated) return;
             secretTapCount++;
@@ -1138,7 +1848,6 @@
             showToast('Mode Admin dikunci & disembunyikan');
         }
 
-        // Cek otomatis jika URL dibuka dengan parameter ?admin
         function checkAdminUrlParam() {
             const params = new URLSearchParams(window.location.search);
             if (params.has('admin') && !isAdminAuthenticated) {
@@ -1147,12 +1856,17 @@
             updateAdminUI();
         }
 
-        function resetDefaultData() {
+        async function resetDefaultData() {
             localStorage.removeItem('visualprojectstd_data_v2');
             siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             renderPage();
-            toggleEditor();
-            showToast('Dikembalikan ke pengaturan awal');
+            discardAndCloseEditor();
+            try {
+                await pushToSupabase(siteData);
+                showToast('Data cloud & lokal dikembalikan ke awal');
+            } catch (_) {
+                showToast('Dikembalikan ke pengaturan awal');
+            }
         }
 
         function showToast(msg) {
@@ -1162,9 +1876,236 @@
             setTimeout(() => toast.classList.add('opacity-0'), 2500);
         }
 
-        // Jalankan inisialisasi pertama kali
+        document.addEventListener('pointermove', (e) => {
+            const target = e.target.closest('.liquid-glass, .liquid-item');
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            target.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+
+        // ==========================================================================
+        // FISIKA TETESAN LIQUID GLASS MENGIKUTI KURSOR & LIQUIFY SAAT SCROLL MOBILE
+        // ==========================================================================
+        (function initDynamicLiquidPhysics() {
+            const droplet = document.getElementById('liquidCursorDroplet');
+            const trailNodes = [
+                { el: document.getElementById('liquidTrailDrop1'), size: 28, ease: 0.13, x: window.innerWidth / 2, y: window.innerHeight / 2, px: window.innerWidth / 2, py: window.innerHeight / 2 },
+                { el: document.getElementById('liquidTrailDrop2'), size: 16, ease: 0.095, x: window.innerWidth / 2, y: window.innerHeight / 2, px: window.innerWidth / 2, py: window.innerHeight / 2 },
+                { el: document.getElementById('liquidTrailDrop3'), size: 9, ease: 0.07, x: window.innerWidth / 2, y: window.innerHeight / 2, px: window.innerWidth / 2, py: window.innerHeight / 2 }
+            ];
+            const topEdge = document.getElementById('scrollLiquifyTop');
+            const bottomEdge = document.getElementById('scrollLiquifyBottom');
+            const scrollDisp = document.getElementById('scrollDisplacement');
+
+            let targetX = window.innerWidth / 2;
+            let targetY = window.innerHeight / 2;
+            let currentX = targetX;
+            let currentY = targetY;
+            let prevX = currentX;
+            let prevY = currentY;
+            let dropletVisible = false;
+            let hideDropletTimer = null;
+            let wavePhase = 0;
+
+            function setAllDropsOpacity(val) {
+                if (droplet) droplet.style.opacity = val;
+                trailNodes.forEach((t, idx) => {
+                    if (t.el) {
+                        const factor = val === '0' ? 0 : Math.max(0.45, 0.92 - idx * 0.18);
+                        t.el.style.opacity = String(factor);
+                    }
+                });
+            }
+
+            function showDropletAt(x, y, autoHideMs = 0) {
+                targetX = x;
+                targetY = y;
+                if (!dropletVisible) {
+                    currentX = x;
+                    currentY = y;
+                    prevX = x;
+                    prevY = y;
+                    trailNodes.forEach((t) => {
+                        t.x = x;
+                        t.y = y;
+                        t.px = x;
+                        t.py = y;
+                    });
+                    dropletVisible = true;
+                }
+                setAllDropsOpacity('1');
+                clearTimeout(hideDropletTimer);
+                if (autoHideMs > 0) {
+                    hideDropletTimer = setTimeout(() => {
+                        setAllDropsOpacity('0');
+                        dropletVisible = false;
+                    }, autoHideMs);
+                }
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'mouse') {
+                    showDropletAt(e.clientX, e.clientY, 0);
+                }
+            }, { passive: true });
+
+            document.addEventListener('mouseleave', () => {
+                setAllDropsOpacity('0');
+                dropletVisible = false;
+            });
+
+            // Respons sentuhan langsung di layar mobile
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) {
+                    showDropletAt(e.touches[0].clientX, e.touches[0].clientY, 1200);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    showDropletAt(e.touches[0].clientX, e.touches[0].clientY, 900);
+                }
+            }, { passive: true });
+
+            // Animasi tetesan air cair + jejak tetesan kecil di belakang kursor
+            function animateDroplet() {
+                wavePhase += 0.08;
+                if (droplet && dropletVisible) {
+                    currentX += (targetX - currentX) * 0.22;
+                    currentY += (targetY - currentY) * 0.22;
+
+                    const vx = currentX - prevX;
+                    const vy = currentY - prevY;
+                    const speed = Math.min(Math.hypot(vx, vy), 36);
+                    const angle = Math.atan2(vy, vx) * (180 / Math.PI);
+
+                    // Melar & memipih lebih cair mengikuti arah aliran
+                    const stretchX = 1 + speed * 0.022;
+                    const squashY = Math.max(0.68, 1 - speed * 0.011);
+
+                    // Riak permukaan air organik berkesinambungan
+                    const r1 = Math.round(52 + Math.sin(wavePhase + currentX * 0.04) * 14);
+                    const r2 = 100 - r1;
+                    const r3 = Math.round(46 + Math.cos(wavePhase * 1.15 + currentY * 0.04) * 14);
+                    const r4 = 100 - r3;
+                    droplet.style.borderRadius = `${r1}% ${r2}% ${r3}% ${r4}% / ${r3}% ${r1}% ${r4}% ${r2}%`;
+
+                    const halfMain = 29;
+                    droplet.style.transform =
+                        `translate3d(${currentX - halfMain}px, ${currentY - halfMain}px, 0) ` +
+                        `rotate(${angle}deg) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)}) rotate(${-angle}deg)`;
+
+                    prevX = currentX;
+                    prevY = currentY;
+
+                    // Update rantai tetesan kecil yang mengekor di belakang tetesan utama
+                    let leadX = currentX;
+                    let leadY = currentY;
+                    trailNodes.forEach((node, idx) => {
+                        node.x += (leadX - node.x) * node.ease;
+                        node.y += (leadY - node.y) * node.ease;
+
+                        const tvx = node.x - node.px;
+                        const tvy = node.y - node.py;
+                        const tSpeed = Math.min(Math.hypot(tvx, tvy), 32);
+                        const tAngle = Math.atan2(tvy, tvx) * (180 / Math.PI);
+                        const distToLead = Math.hypot(leadX - node.x, leadY - node.y);
+
+                        // Muncul lebih jelas saat bergerak mengalir & menyatu halus saat diam
+                        const dynamicScale = Math.min(1.15, 0.55 + distToLead * 0.016);
+                        const tStretch = (1 + tSpeed * 0.026) * dynamicScale;
+                        const tSquash = Math.max(0.62, 1 - tSpeed * 0.012) * dynamicScale;
+
+                        const tr1 = Math.round(50 + Math.sin(wavePhase * 1.3 + idx) * 15);
+                        const tr2 = 100 - tr1;
+                        const tr3 = Math.round(48 + Math.cos(wavePhase * 1.1 - idx) * 15);
+                        const tr4 = 100 - tr3;
+
+                        if (node.el) {
+                            const half = node.size / 2;
+                            node.el.style.borderRadius = `${tr1}% ${tr2}% ${tr3}% ${tr4}% / ${tr3}% ${tr1}% ${tr4}% ${tr2}%`;
+                            node.el.style.transform =
+                                `translate3d(${node.x - half}px, ${node.y - half}px, 0) ` +
+                                `rotate(${tAngle}deg) scale(${tStretch.toFixed(3)}, ${tSquash.toFixed(3)}) rotate(${-tAngle}deg)`;
+                        }
+
+                        node.px = node.x;
+                        node.py = node.y;
+                        leadX = node.x;
+                        leadY = node.y;
+                    });
+                }
+                requestAnimationFrame(animateDroplet);
+            }
+            requestAnimationFrame(animateDroplet);
+
+            // Efek Liquify saat scroll di mobile/desktop untuk elemen yang tertutup di tepi viewport
+            let lastScrollY = window.scrollY;
+            let scrollFadeTimer = null;
+
+            function updateScrollLiquify() {
+                const currentScrollY = window.scrollY;
+                const velocity = currentScrollY - lastScrollY;
+                const absVel = Math.min(Math.abs(velocity), 45);
+                lastScrollY = currentScrollY;
+
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                const hasTopOcclusion = currentScrollY > 8;
+                const hasBottomOcclusion = currentScrollY < maxScroll - 8;
+
+                // Tampilkan bilah pembiasan kaca di tepi atas/bawah saat sedang scroll
+                const edgeOpacity = absVel > 0.5 ? Math.min(0.95, 0.45 + absVel * 0.02) : 0;
+                if (topEdge) {
+                    topEdge.style.opacity = hasTopOcclusion ? String(edgeOpacity) : '0';
+                }
+                if (bottomEdge) {
+                    bottomEdge.style.opacity = hasBottomOcclusion ? String(edgeOpacity) : '0';
+                }
+
+                // Ubah intensitas gelombang refraksi SVG sesuai kecepatan scroll
+                if (scrollDisp) {
+                    const waveScale = Math.round(8 + absVel * 0.65);
+                    scrollDisp.setAttribute('scale', String(waveScale));
+                }
+
+                // Deteksi elemen kartu (.liquid-glass / .liquid-item) yang terpotong/tertutup di tepi atas atau bawah layar
+                const vh = window.innerHeight;
+                const skewDeg = Math.max(-2.2, Math.min(2.2, velocity * 0.06)).toFixed(2) + 'deg';
+                document.querySelectorAll('main .liquid-glass, main .liquid-item').forEach((el) => {
+                    const rect = el.getBoundingClientRect();
+                    const occludedTop = rect.top < 36 && rect.bottom > 0;
+                    const occludedBottom = rect.bottom > vh - 36 && rect.top < vh;
+
+                    if ((occludedTop || occludedBottom) && absVel > 1) {
+                        el.style.setProperty('--liquify-skew', skewDeg);
+                        el.classList.add('liquify-occluded');
+                    } else {
+                        el.classList.remove('liquify-occluded');
+                    }
+                });
+
+                clearTimeout(scrollFadeTimer);
+                scrollFadeTimer = setTimeout(() => {
+                    if (topEdge) topEdge.style.opacity = '0';
+                    if (bottomEdge) bottomEdge.style.opacity = '0';
+                    document.querySelectorAll('.liquify-occluded').forEach((el) => {
+                        el.classList.remove('liquify-occluded');
+                    });
+                }, 220);
+            }
+
+            window.addEventListener('scroll', updateScrollLiquify, { passive: true });
+        })();
+
+        // Inisialisasi aplikasi & sinkronisasi Supabase Cloud
+        initSupabase();
         checkAdminUrlParam();
         renderPage();
+        loadFromSupabase();
+        if (window.location.hash === '#tentang' && (siteData.profile.profileDesc || '').trim()) {
+            openProfileFullPage();
+        }
     </script>
 </body>
 </html>
